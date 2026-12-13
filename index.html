@@ -1,666 +1,1952 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VIBE STUDIO ULTRA</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #000000; --surface: #0a0a0d; --surface-2: #121218; --surface-3: #1a1a24;
-      --border: #22222e; --accent: #8b5cf6; --accent-glow: rgba(139, 92, 246, 0.35);
-      --cyan: #06b6d4; --pink: #ec4899; --amber: #f59e0b; --text: #f4f4f8; --muted: #8b8b9e;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; padding-bottom: 40px; }
-    header {
-      background: rgba(10,10,13,.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; position: sticky; top: 0; z-index: 50;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-logo {
-      width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--cyan));
-      display: grid; place-items: center; font-weight: 800; font-size: 18px; box-shadow: 0 0 18px var(--accent-glow);
-    }
-    .brand h1 { font-size: 17px; font-weight: 800; }
-    .brand span { font-size: 11px; background: var(--surface-3); color: var(--cyan); padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: .2s;
-    }
-    .btn:hover, .btn:active { border-color: var(--accent); background: var(--surface-3); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), #6d28d9); border: none; color: #fff; box-shadow: 0 4px 14px var(--accent-glow); }
-    .btn-cyan { background: rgba(6,182,212,.14); border-color: rgba(6,182,212,.4); color: var(--cyan); }
-    .btn-danger { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.4); color: #f87171; }
-    .btn-rec { background: rgba(236,72,153,.15); border-color: rgba(236,72,153,.5); color: var(--pink); }
-    .btn-rec.recording { background: #ef4444; color: #fff; animation: pulse 1.2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
-    .container { max-width: 1280px; margin: 16px auto; padding: 0 14px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
-    @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 16px; }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
-    .stage { position: relative; width: 100%; height: 230px; background: #000; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    canvas#visualizer { width: 100%; height: 100%; display: block; }
-    video#videoPlayer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: none; }
-    .stage-overlay { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 5; pointer-events: none; }
-    .stage-overlay > * { pointer-events: auto; }
-    .track-badge { background: rgba(0,0,0,.75); backdrop-filter: blur(8px); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; font-size: 12px; max-width: 62%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .progress-wrap { margin-top: 14px; }
-    .time-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; direction: ltr; }
-    input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: var(--surface-3); border-radius: 6px; outline: none; cursor: pointer; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
-    .transport { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-    .play-btn { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--cyan)); border: none; color: #fff; font-size: 20px; cursor: pointer; display: grid; place-items: center; box-shadow: 0 0 20px var(--accent-glow); }
-    .ab-bar { margin-top: 14px; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
-    .ab-info { color: var(--cyan); font-weight: 700; direction: ltr; }
-    .presets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
-    .preset-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 9px 7px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; transition: .2s; }
-    .preset-btn.active { background: rgba(139,92,246,.22); border-color: var(--accent); color: #fff; box-shadow: 0 0 12px var(--accent-glow); }
-    .toggles-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .toggle-chip { padding: 7px 12px; border-radius: 20px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); }
-    .toggle-chip.active { background: rgba(6,182,212,.18); border-color: var(--cyan); color: #fff; }
-    .controls-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 540px) { .controls-grid { grid-template-columns: 1fr; } }
-    .control-item { background: var(--surface-2); border: 1px solid var(--border); padding: 10px 12px; border-radius: 12px; }
-    .control-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; font-weight: 600; }
-    .control-val { color: var(--cyan); direction: ltr; }
-    .folders-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .folder-tab { padding: 6px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; color: var(--muted); }
-    .folder-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .track-list { max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .track-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
-    .track-item.active { border-color: var(--accent); background: rgba(139,92,246,.15); }
-    .track-meta { flex: 1; min-width: 0; }
-    .track-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-sub { font-size: 11px; color: var(--muted); }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.85); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; }
-    .modal textarea, select { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 10px; font-size: 13px; margin-top: 8px; outline: none; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--surface-3); border: 1px solid var(--accent); color: #fff; padding: 10px 18px; border-radius: 30px; font-size: 13px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity .25s; }
-    .toast.show { opacity: 1; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIBE STUDIO PRO | استوديو الفايب المتكامل</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        pure: '#000000',
+                        surface: '#0a0a0a',
+                        card: '#0f0f13',
+                        border: '#1a1a1a',
+                        accent: '#a855f7',
+                        cyanGlow: '#06b6d4',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #f3f4f6;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #1a1a1a;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #a855f7;
+            border: 2px solid #ffffff;
+            margin-top: -6px;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.8);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]:active::-webkit-slider-thumb {
+            transform: scale(1.22);
+            background: #06b6d4;
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.9);
+        }
+
+        /* Seek bar specific styling */
+        #seekBar::-webkit-slider-runnable-track {
+            height: 8px;
+        }
+        #seekBar::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+            margin-top: -4px;
+            background: #06b6d4;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.8);
+        }
+
+        /* Subtle Ambient Glow */
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.12) 0%, rgba(6, 182, 212, 0.04) 40%, rgba(0, 0, 0, 0) 75%);
+        }
+
+        .preset-active {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(6, 182, 212, 0.15)) !important;
+            border-color: #a855f7 !important;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+        }
+
+        .track-active {
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.16), rgba(6, 182, 212, 0.08)) !important;
+            border-color: rgba(168, 85, 247, 0.6) !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f1f26;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #32323e;
+        }
+    </style>
 </head>
-<body>
+<body class="min-h-screen bg-pure text-gray-100 selection:bg-purple-500 selection:text-white">
 
-<header>
-  <div class="brand">
-    <div class="brand-logo">V</div>
-    <h1>VIBE STUDIO <span>ULTRA</span></h1>
-  </div>
-  <div class="header-actions">
-    <label class="btn btn-primary" for="fileInput">➕ إضافة صوت / فيديو</label>
-    <input type="file" id="fileInput" accept="audio/*,video/*" multiple hidden />
-    <select id="sleepSelect" class="btn" style="width:auto;margin:0;">
-      <option value="0">⏱️ مؤقت النوم: إيقاف</option>
-      <option value="5">⏱️ 5 دقائق</option>
-      <option value="15">⏱️ 15 دقيقة</option>
-      <option value="30">⏱️ 30 دقيقة</option>
-      <option value="60">⏱️ 60 دقيقة</option>
-    </select>
-    <button class="btn" id="openShareBtn">🔗 كود الوزنية</button>
-    <button class="btn btn-rec" id="recordVideoBtn">🎥 تسجيل فيديو</button>
-    <button class="btn btn-cyan" id="exportWavBtn">⬇️ تحميل WAV</button>
-  </div>
-</header>
+    <!-- Ambient Top Glow -->
+    <div class="fixed inset-0 ambient-glow pointer-events-none z-0"></div>
 
-<div class="container">
-  <div>
-    <div class="card">
-      <div class="stage">
-        <canvas id="visualizer"></canvas>
-        <video id="videoPlayer" playsinline crossorigin="anonymous"></video>
-        <div class="stage-overlay">
-          <div class="track-badge" id="currentTrackTitle">اختر أغنية أو فيديو للبدء...</div>
-          <button class="btn" id="vizModeBtn" style="padding:4px 10px;font-size:11px;">🎨 الشكل: أعمدة</button>
+    <!-- Main App Container -->
+    <div class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
+
+        <!-- Header -->
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight bg-gradient-to-l from-white via-purple-200 to-cyan-300 bg-clip-text text-transparent">
+                            VIBE STUDIO
+                        </h1>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30">PRO</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-gray-400">استوديو تعديل الصوت وقائمة التشغيل المحفوظة</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="addFilesHeaderBtn" class="text-xs sm:text-sm bg-gradient-to-r from-purple-600/90 to-cyan-600/90 hover:from-purple-600 hover:to-cyan-600 text-white font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-purple-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>إضافة ملفات</span>
+                </button>
+                <input type="file" id="mediaInput" accept="audio/*,video/*" multiple class="hidden">
+            </div>
+        </header>
+
+        <!-- Notification / Toast Banner -->
+        <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-900/95 border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl backdrop-blur-md text-xs sm:text-sm flex items-center gap-3 transition-all duration-300 max-w-[92vw]">
+            <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+            <span id="toastMessage" class="truncate">تم تطبيق الفلتر</span>
         </div>
-      </div>
 
-      <div class="progress-wrap">
-        <div class="time-row">
-          <span id="currentTime">00:00</span>
-          <span id="sleepCountdown" style="color:var(--amber);"></span>
-          <span id="totalTime">00:00</span>
+        <!-- Upload Dropzone (Shown when playlist is empty) -->
+        <section id="uploadSection" class="my-auto py-8">
+            <label for="mediaInput" id="dropZone" class="group relative flex flex-col items-center justify-center w-full h-72 sm:h-80 rounded-3xl border-2 border-dashed border-zinc-800 hover:border-purple-500/70 bg-surface hover:bg-card transition-all duration-300 cursor-pointer p-6 text-center overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="w-16 h-16 rounded-2xl bg-zinc-950 border border-zinc-800 group-hover:border-purple-500/50 group-hover:scale-110 transition-all duration-300 flex items-center justify-center mb-4 shadow-xl">
+                    <svg class="w-8 h-8 text-purple-400 group-hover:text-cyan-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                </div>
+
+                <h2 class="text-lg sm:text-xl font-bold text-white mb-2">أضف أغانيك أو فيديوهاتك لقائمة التشغيل</h2>
+                <p class="text-xs sm:text-sm text-gray-400 max-w-md leading-relaxed mb-5">
+                    يمكنك اختيار ملف واحد أو عدة ملفات معاً. يتم حفظ القائمة تلقائياً داخل متصفحك لتعمل فوراً في أي وقت!
+                    <span class="block font-mono text-[11px] text-purple-400/90 mt-1">MP3 • WAV • M4A • OGG • MP4 • WEBM</span>
+                </p>
+
+                <span class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-bold text-sm shadow-lg shadow-purple-600/25 group-hover:shadow-purple-600/40 transition">
+                    اختيار الملفات من الجهاز
+                </span>
+            </label>
+        </section>
+
+        <!-- Studio Workspace -->
+        <main id="studioWorkspace" class="hidden flex-col gap-5">
+
+            <!-- Stage: Video Player OR Audio Visualizer + Transport -->
+            <section class="relative rounded-3xl bg-surface border border-border overflow-hidden shadow-2xl">
+                <!-- Track Title & Preset Badge Bar -->
+                <div class="flex items-center justify-between gap-2 px-4 py-3 bg-card border-b border-border">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <span id="liveBadge" class="w-2.5 h-2.5 rounded-full bg-zinc-700 shrink-0"></span>
+                        <p id="trackName" class="text-xs sm:text-sm font-bold text-gray-100 truncate">اسم التراك الحالي</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="trackIndexBadge" class="text-[11px] font-mono text-gray-400 bg-surface px-2 py-0.5 rounded-md border border-border">1 / 1</span>
+                        <span id="activePresetBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                            NORMAL
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Media Display Area -->
+                <div class="relative w-full aspect-video max-h-[320px] bg-pure flex items-center justify-center overflow-hidden">
+                    <video id="mediaPlayer" playsinline class="hidden w-full h-full object-contain bg-black"></video>
+                    <canvas id="visualizerCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+                    <!-- Subtle Center Status Overlay when paused on Audio -->
+                    <div id="visualizerOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-black/30 backdrop-blur-[1px] transition-opacity duration-300">
+                        <div class="w-16 h-16 rounded-full bg-purple-600/20 border border-purple-500/40 flex items-center justify-center shadow-lg shadow-purple-500/10">
+                            <svg class="w-7 h-7 text-purple-300 translate-x-[-1px]" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transport Controls -->
+                <div class="p-4 sm:p-5 bg-card border-t border-border flex flex-col gap-3.5">
+                    <!-- Progress / Seek Bar -->
+                    <div class="flex items-center gap-3" dir="ltr">
+                        <span id="currentTime" class="text-xs font-mono text-gray-400 w-11 text-right">0:00</span>
+                        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" class="w-full">
+                        <span id="totalTime" class="text-xs font-mono text-gray-400 w-11">0:00</span>
+                    </div>
+
+                    <!-- Buttons Row -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <!-- Shuffle & Loop Mode -->
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                            <button id="shuffleBtn" title="تشغيل عشوائي (Shuffle)" class="p-2.5 rounded-xl bg-surface border border-border text-gray-400 hover:text-white transition">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
+                                </svg>
+                            </button>
+
+                            <button id="loopBtn" title="وضع التكرار: القائمة كاملة" class="px-2.5 py-2.5 rounded-xl bg-surface border border-cyan-500/40 text-cyan-400 hover:text-cyan-300 transition flex items-center gap-1 text-xs font-mono">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                <span id="loopModeLabel">ALL</span>
+                            </button>
+
+                            <div class="hidden md:flex items-center gap-2 bg-surface border border-border px-3 py-2 rounded-xl">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                                </svg>
+                                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" class="w-20">
+                            </div>
+                        </div>
+
+                        <!-- Prev / Play-Pause / Next -->
+                        <div class="flex items-center gap-2 sm:gap-3">
+                            <button id="prevTrackBtn" title="التراك السابق" class="p-2.5 sm:p-3 rounded-xl bg-surface hover:bg-zinc-900 border border-border text-gray-200 transition active:scale-95">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                                </svg>
+                            </button>
+
+                            <button id="playPauseBtn" title="تشغيل / إيقاف (Space)" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-cyan-500 hover:opacity-95 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-purple-600/30 transition">
+                                <svg id="playIcon" class="w-7 h-7 translate-x-[-1px]" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                                <svg id="pauseIcon" class="hidden w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                </svg>
+                            </button>
+
+                            <button id="nextTrackBtn" title="التراك التالي" class="p-2.5 sm:p-3 rounded-xl bg-surface hover:bg-zinc-900 border border-border text-gray-200 transition active:scale-95">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Export WAV Button -->
+                        <button id="exportBtn" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            <span class="hidden sm:inline">تحميل WAV</span>
+                            <span class="sm:hidden">حفظ</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Persistent Playlist Section (IndexedDB) -->
+            <section class="rounded-3xl bg-surface border border-border overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 bg-card border-b border-border">
+                    <button id="togglePlaylistBtn" class="flex items-center gap-2.5 text-right group">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                        <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-purple-300 transition">
+                            قائمة التشغيل المحفوظة (<span id="playlistCount">0</span>)
+                        </h3>
+                        <svg id="playlistChevron" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button id="savePresetToTrackBtn" title="حفظ الفلتر الحالي لهذا التراك" class="text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-300 font-semibold transition">
+                            حفظ الفلتر للتراك
+                        </button>
+                        <button id="applyPresetAllBtn" title="تطبيق الفلتر الحالي على كل القائمة" class="text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-900 border border-border text-gray-300 transition">
+                            تطبيق للكل
+                        </button>
+                        <button id="clearPlaylistBtn" title="مسح القائمة بالكامل" class="text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 transition">
+                            مسح الكل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Collapsible Playlist Items Container -->
+                <div id="playlistBody" class="p-3 sm:p-4 max-h-64 overflow-y-auto flex flex-col gap-2">
+                    <!-- Dynamic Tracks Injected Here -->
+                </div>
+            </section>
+
+            <!-- Expanded One-Click Vibe Presets (9 Presets) -->
+            <section class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                        فلاتر جاهزة بلمسة واحدة (Vibe Presets)
+                    </h3>
+                    <span class="text-xs text-gray-500">9 أوضاع احترافية</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3" id="presetsGrid">
+                    <!-- 1. Normal -->
+                    <button data-preset="normal" class="preset-btn preset-active text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-white">طبيعي (الأصلي)</span>
+                            <span class="text-[10px] font-mono text-gray-400">1.0x</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">الصوت الخام بدون تعديل</span>
+                    </button>
+
+                    <!-- 2. Slowed + Reverb -->
+                    <button data-preset="slowed" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-purple-300">Slowed + Reverb</span>
+                            <span class="text-[10px] font-mono text-purple-400">0.82x</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">تبطيء عميق مع صدى واسع</span>
+                    </button>
+
+                    <!-- 3. Night Drive -->
+                    <button data-preset="nightdrive" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-cyan-300">فايب ليلي (Night Drive)</span>
+                            <span class="text-[10px] font-mono text-cyan-400">Night</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">تبطيء + كتم ناعم + بيز دافئ</span>
+                    </button>
+
+                    <!-- 4. Next Room / Muffled -->
+                    <button data-preset="muffled" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-amber-300">غرفة مجاورة (وراء الجدار)</span>
+                            <span class="text-[10px] font-mono text-amber-400">Muffled</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">فلتر كتم عميق كأنك بره الأوضة</span>
+                    </button>
+
+                    <!-- 5. Rainy Sadness -->
+                    <button data-preset="rainy" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-sky-300">مطر وليل (Rainy Sadness)</span>
+                            <span class="text-[10px] font-mono text-sky-400">Rain+</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">تبطيء + صوت مطر حقيقي دافئ</span>
+                    </button>
+
+                    <!-- 6. Nightcore / Sped Up -->
+                    <button data-preset="nightcore" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-pink-400">Nightcore / Sped Up</span>
+                            <span class="text-[10px] font-mono text-pink-400">1.22x</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">تسريع الإيقاع ورفع طبقة الصوت</span>
+                    </button>
+
+                    <!-- 7. 8D Spatial Audio -->
+                    <button data-preset="8d" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-emerald-300">صوت محيطي 8D</span>
+                            <span class="text-[10px] font-mono text-emerald-400">360°</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">دوران ناعم بين السماعتين</span>
+                    </button>
+
+                    <!-- 8. Concert Hall / Stadium -->
+                    <button data-preset="stadium" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-indigo-300">حفلة / ستاديوم (Hall)</span>
+                            <span class="text-[10px] font-mono text-indigo-400">Arena</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">صدى قاعة ضخمة + إيكو خفيف</span>
+                    </button>
+
+                    <!-- 9. Vintage Cassette / Radio -->
+                    <button data-preset="vintage" class="preset-btn text-right p-3.5 rounded-2xl bg-surface border border-border hover:border-zinc-700 transition flex flex-col gap-1 col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-orange-300">راديو قديم / كاسيت</span>
+                            <span class="text-[10px] font-mono text-orange-400">Retro</span>
+                        </div>
+                        <span class="text-[11px] text-gray-400">نغمة كلاسيكية دافئة مع دفء خفيف</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Comprehensive Pro Audio Controls -->
+            <section class="rounded-3xl bg-card border border-border p-4 sm:p-6 flex flex-col gap-5">
+                <div class="flex items-center justify-between border-b border-border pb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                        الهندسة الصوتية المتقدمة (Pro Audio Controls)
+                    </h3>
+                    <button id="resetAllBtn" class="text-xs text-gray-400 hover:text-purple-400 transition px-2.5 py-1 rounded-lg bg-surface border border-border">
+                        إعادة ضبط الكل
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    
+                    <!-- 1. Speed & Pitch Shift -->
+                    <div class="flex flex-col gap-2.5 bg-surface p-4 rounded-2xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <label for="speedSlider" class="text-xs sm:text-sm font-bold text-gray-200">السرعة وطبقة الصوت (Speed)</label>
+                            <span id="speedValue" class="text-xs font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">1.00x</span>
+                        </div>
+                        <input type="range" id="speedSlider" min="0.5" max="1.5" step="0.01" value="1.0">
+                        
+                        <label class="flex items-center justify-between pt-2 mt-1 border-t border-border cursor-pointer select-none">
+                            <span class="text-xs text-gray-400">تغيير حدة الصوت مع السرعة (Pitch Shift)</span>
+                            <input type="checkbox" id="pitchShiftToggle" checked class="w-4 h-4 accent-purple-500 rounded cursor-pointer">
+                        </label>
+                    </div>
+
+                    <!-- 2. Reverb Amount & Room Decay -->
+                    <div class="flex flex-col gap-2.5 bg-surface p-4 rounded-2xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <label for="reverbSlider" class="text-xs sm:text-sm font-bold text-gray-200">كمية الصدى (Reverb)</label>
+                            <span id="reverbValue" class="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md">0%</span>
+                        </div>
+                        <input type="range" id="reverbSlider" min="0" max="1" step="0.01" value="0">
+
+                        <div class="flex items-center justify-between pt-2 mt-1 border-t border-border gap-3">
+                            <span class="text-xs text-gray-400 shrink-0">حجم القاعة (Decay):</span>
+                            <input type="range" id="reverbDecaySlider" min="1.0" max="5.5" step="0.1" value="2.8" class="w-full">
+                            <span id="reverbDecayValue" class="text-[11px] font-mono text-gray-400 shrink-0">2.8s</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Rain / Ambience Synthesizer -->
+                    <div class="flex flex-col gap-2.5 bg-surface p-4 rounded-2xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <label for="rainSlider" class="text-xs sm:text-sm font-bold text-sky-300 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                                </svg>
+                                صوت المطر الدافئ (Rain Ambience)
+                            </label>
+                            <span id="rainValue" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">0%</span>
+                        </div>
+                        <input type="range" id="rainSlider" min="0" max="0.6" step="0.01" value="0">
+                        <p class="text-[11px] text-gray-500">مولد صوت مطر ناعم مدمج يعطي جو Lo-Fi حقيقي مع التراك</p>
+                    </div>
+
+                    <!-- 4. Low-Pass Filter (Warmth / Muffled) -->
+                    <div class="flex flex-col gap-2.5 bg-surface p-4 rounded-2xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <label for="lowpassSlider" class="text-xs sm:text-sm font-bold text-gray-200">فلتر الكتم والدفء (Low-Pass)</label>
+                            <span id="lowpassValue" class="text-xs font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">20000 Hz</span>
+                        </div>
+                        <input type="range" id="lowpassSlider" min="300" max="20000" step="50" value="20000">
+                        <p class="text-[11px] text-gray-500">قلل التردد لعمل صوت دافئ مكتوم أو "من غرفة مجاورة"</p>
+                    </div>
+
+                    <!-- 5. 3-Band Equalizer (Bass, Mid, Treble) -->
+                    <div class="md:col-span-2 flex flex-col gap-3 bg-surface p-4 rounded-2xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs sm:text-sm font-bold text-gray-200">المعادل الصوتي الثلاثي (3-Band EQ)</span>
+                            <span class="text-[11px] text-gray-500 font-mono">BASS • MID • TREBLE</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+                            <!-- Bass -->
+                            <div class="flex flex-col gap-1.5 bg-card p-3 rounded-xl border border-border">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-pink-400 font-bold">Bass (بيز)</span>
+                                    <span id="bassValue" class="font-mono text-gray-300">0 dB</span>
+                                </div>
+                                <input type="range" id="bassSlider" min="-12" max="16" step="0.5" value="0">
+                            </div>
+
+                            <!-- Mid -->
+                            <div class="flex flex-col gap-1.5 bg-card p-3 rounded-xl border border-border">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-purple-400 font-bold">Mid (وسط)</span>
+                                    <span id="midValue" class="font-mono text-gray-300">0 dB</span>
+                                </div>
+                                <input type="range" id="midSlider" min="-12" max="12" step="0.5" value="0">
+                            </div>
+
+                            <!-- Treble -->
+                            <div class="flex flex-col gap-1.5 bg-card p-3 rounded-xl border border-border">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-cyan-400 font-bold">Treble (حدة)</span>
+                                    <span id="trebleValue" class="font-mono text-gray-300">0 dB</span>
+                                </div>
+                                <input type="range" id="trebleSlider" min="-12" max="12" step="0.5" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Echo / Delay -->
+                    <div class="flex flex-col gap-2.5 bg-surface p-4 rounded-2xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <label for="delayMixSlider" class="text-xs sm:text-sm font-bold text-gray-200">إيكو متكرر (Echo / Delay)</label>
+                            <span id="delayMixValue" class="text-xs font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md">0%</span>
+                        </div>
+                        <input type="range" id="delayMixSlider" min="0" max="0.65" step="0.01" value="0">
+
+                        <div class="flex items-center justify-between pt-2 mt-1 border-t border-border gap-3">
+                            <span class="text-xs text-gray-400 shrink-0">زمن التكرار:</span>
+                            <input type="range" id="delayTimeSlider" min="0.1" max="0.8" step="0.02" value="0.32" class="w-full">
+                            <span id="delayTimeValue" class="text-[11px] font-mono text-gray-400 shrink-0">0.32s</span>
+                        </div>
+                    </div>
+
+                    <!-- 7. 8D Audio Auto-Panning -->
+                    <div class="flex flex-col justify-between gap-2.5 bg-surface p-4 rounded-2xl border border-border">
+                        <div class="flex items-center justify-between">
+                            <label for="pan8dToggle" class="text-xs sm:text-sm font-bold text-emerald-300 cursor-pointer">صوت محيطي 8D (Auto-Pan)</label>
+                            <input type="checkbox" id="pan8dToggle" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+                        </div>
+                        
+                        <div class="flex items-center justify-between pt-2 mt-1 border-t border-border gap-3">
+                            <span class="text-xs text-gray-400 shrink-0">سرعة الدوران:</span>
+                            <input type="range" id="panSpeedSlider" min="0.05" max="0.6" step="0.01" value="0.18" class="w-full">
+                            <span id="panSpeedValue" class="text-[11px] font-mono text-emerald-400 shrink-0">0.18Hz</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+
+        <!-- Rendering / Export Modal -->
+        <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="bg-card border border-border rounded-3xl max-w-md w-full p-6 text-center flex flex-col items-center gap-4 shadow-2xl">
+                <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center">
+                    <svg class="w-7 h-7 text-cyan-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-lg font-bold text-white">جاري تصدير التراك المعدل...</h4>
+                <p id="exportStatusText" class="text-xs text-gray-400 leading-relaxed">
+                    يتم الآن دمج الصوت مع الفلاتر والمطر والصدى بجودة عالية (WAV)
+                </p>
+                <div class="w-full bg-surface h-2.5 rounded-full overflow-hidden border border-border">
+                    <div id="exportProgressBar" class="bg-gradient-to-r from-purple-500 to-cyan-400 h-full w-1/4 transition-all duration-300"></div>
+                </div>
+            </div>
         </div>
-        <input type="range" id="seekBar" min="0" max="100" step="0.1" value="0" />
-      </div>
 
-      <div class="transport">
-        <button class="btn" id="shuffleBtn">🔀</button>
-        <button class="btn" id="prevBtn">⏮️</button>
-        <button class="play-btn" id="playPauseBtn">▶️</button>
-        <button class="btn" id="nextBtn">⏭️</button>
-        <button class="btn" id="repeatBtn">🔁 الكل</button>
-      </div>
-
-      <div class="ab-bar">
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button class="btn" id="setABtn" style="padding:5px 9px;">نقطة A</button>
-          <button class="btn" id="setBBtn" style="padding:5px 9px;">نقطة B</button>
-          <button class="btn" id="toggleABBtn" style="padding:5px 9px;">🔄 تكرار A-B</button>
-          <button class="btn btn-danger" id="clearABBtn" style="padding:5px 8px;">✖</button>
-        </div>
-        <div class="ab-info" id="abDisplay">A: --:-- | B: --:--</div>
-        <button class="btn btn-cyan" id="exportTrimBtn" style="padding:5px 10px;">✂️ تحميل المقطع</button>
-      </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>🎛️ فلاتر جاهزة بلمسة واحدة</span>
-        <button class="btn" id="resetFxBtn" style="padding:4px 10px;font-size:12px;">إعادة ضبط</button>
-      </div>
-      <div class="presets-grid" id="presetsGrid">
-        <button class="preset-btn active" data-preset="normal">✨ طبيعي</button>
-        <button class="preset-btn" data-preset="slowed">🌊 Slowed + Reverb</button>
-        <button class="preset-btn" data-preset="nightdrive">🌃 فايب ليلي</button>
-        <button class="preset-btn" data-preset="rainysad">🌧️ مطر وليل</button>
-        <button class="preset-btn" data-preset="lofi">📻 غرفة Lo-Fi</button>
-        <button class="preset-btn" data-preset="behindwall">🧱 وراء الجدار</button>
-        <button class="preset-btn" data-preset="cassette">📼 كاسيت قديم</button>
-        <button class="preset-btn" data-preset="nightcore">⚡ Nightcore</button>
-        <button class="preset-btn" data-preset="stadium">🏟️ قاعة / حفلة</button>
-      </div>
-      <div class="toggles-row">
-        <button class="toggle-chip" id="toggle8D">🎧 صوت محيطي 8D</button>
-        <button class="toggle-chip" id="toggleWobble">📼 اهتزاز كاسيت (Wobble)</button>
-        <button class="toggle-chip" id="toggleKaraoke">🎤 عزل صوت المغني (Karaoke)</button>
-      </div>
-    </div>
+    <script>
+        /**
+         * VIBE STUDIO PRO
+         * - Persistent IndexedDB Playlist Storage (Blobs + Track Settings)
+         * - Real-Time Web Audio Engine (3-Band EQ, Lowpass, Convolver Reverb, Echo Delay, 8D Auto-Pan, Rain Synthesizer)
+         * - OfflineAudioContext High-Quality WAV Exporter
+         */
+        document.addEventListener('DOMContentLoaded', async () => {
+            // ==========================================
+            // 1. DOM ELEMENTS
+            // ==========================================
+            const uploadSection = document.getElementById('uploadSection');
+            const dropZone = document.getElementById('dropZone');
+            const mediaInput = document.getElementById('mediaInput');
+            const addFilesHeaderBtn = document.getElementById('addFilesHeaderBtn');
+            const studioWorkspace = document.getElementById('studioWorkspace');
 
-    <div class="card">
-      <div class="card-title"><span>🎚️ استوديو التعديل الدقيق وميكسر الطبيعة</span></div>
-      <div class="controls-grid">
-        <div class="control-item"><div class="control-header"><span>السرعة والطبقة (Speed)</span><span class="control-val" id="valSpeed">1.00x</span></div><input type="range" id="ctrlSpeed" min="0.60" max="1.45" step="0.01" value="1.00" /></div>
-        <div class="control-item"><div class="control-header"><span>صدى الصوت (Reverb)</span><span class="control-val" id="valReverb">0%</span></div><input type="range" id="ctrlReverb" min="0" max="1" step="0.02" value="0" /></div>
-        <div class="control-item"><div class="control-header"><span>حجم قاعة الصدى (Room)</span><span class="control-val" id="valDecay">2.5s</span></div><input type="range" id="ctrlDecay" min="0.5" max="6.0" step="0.1" value="2.5" /></div>
-        <div class="control-item"><div class="control-header"><span>فلتر الدفء (Low-Pass)</span><span class="control-val" id="valLowpass">20000 Hz</span></div><input type="range" id="ctrlLowpass" min="400" max="20000" step="50" value="20000" /></div>
-        <div class="control-item"><div class="control-header"><span>تضخيم البيز (Bass)</span><span class="control-val" id="valBass">0 dB</span></div><input type="range" id="ctrlBass" min="-10" max="18" step="1" value="0" /></div>
-        <div class="control-item"><div class="control-header"><span>وضوح التريبل (Treble)</span><span class="control-val" id="valTreble">0 dB</span></div><input type="range" id="ctrlTreble" min="-12" max="12" step="1" value="0" /></div>
-        <div class="control-item"><div class="control-header"><span>إيكو متكرر (Echo)</span><span class="control-val" id="valEcho">0%</span></div><input type="range" id="ctrlEcho" min="0" max="0.65" step="0.02" value="0" /></div>
-        <div class="control-item"><div class="control-header"><span>🌧️ صوت المطر (Rain)</span><span class="control-val" id="valRain">0%</span></div><input type="range" id="ctrlRain" min="0" max="0.6" step="0.02" value="0" /></div>
-        <div class="control-item"><div class="control-header"><span>💿 خربشة فينيل (Vinyl)</span><span class="control-val" id="valVinyl">0%</span></div><input type="range" id="ctrlVinyl" min="0" max="0.5" step="0.02" value="0" /></div>
-        <div class="control-item"><div class="control-header"><span>🔥 صوت نار هادئة (Fire)</span><span class="control-val" id="valFire">0%</span></div><input type="range" id="ctrlFire" min="0" max="0.6" step="0.02" value="0" /></div>
-      </div>
-    </div>
-  </div>
+            const mediaPlayer = document.getElementById('mediaPlayer');
+            const visualizerCanvas = document.getElementById('visualizerCanvas');
+            const visualizerOverlay = document.getElementById('visualizerOverlay');
+            const trackName = document.getElementById('trackName');
+            const trackIndexBadge = document.getElementById('trackIndexBadge');
+            const liveBadge = document.getElementById('liveBadge');
+            const activePresetBadge = document.getElementById('activePresetBadge');
 
-  <div>
-    <div class="card">
-      <div class="card-title">
-        <span>📂 قوائم التشغيل المحفوظة</span>
-        <div style="display:flex;gap:6px;">
-          <button class="btn" id="newFolderBtn" style="padding:4px 10px;font-size:12px;">+ قائمة</button>
-          <button class="btn btn-danger" id="delFolderBtn" style="padding:4px 8px;font-size:12px;">حذف القائمة</button>
-        </div>
-      </div>
-      <div class="folders-bar" id="foldersBar"></div>
-      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
-        <button class="btn" id="saveTrackFxBtn" style="font-size:12px;flex:1;">💾 حفظ الوزنية للتراك</button>
-        <button class="btn" id="applyAllFxBtn" style="font-size:12px;flex:1;">✨ تطبيق على القائمة</button>
-      </div>
-      <div class="track-list" id="trackList"></div>
-    </div>
-  </div>
-</div>
+            // Transport Controls
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const prevTrackBtn = document.getElementById('prevTrackBtn');
+            const nextTrackBtn = document.getElementById('nextTrackBtn');
+            const shuffleBtn = document.getElementById('shuffleBtn');
+            const loopBtn = document.getElementById('loopBtn');
+            const loopModeLabel = document.getElementById('loopModeLabel');
+            const seekBar = document.getElementById('seekBar');
+            const currentTimeEl = document.getElementById('currentTime');
+            const totalTimeEl = document.getElementById('totalTime');
+            const volumeSlider = document.getElementById('volumeSlider');
 
-<div class="modal-backdrop" id="shareModal">
-  <div class="modal">
-    <div class="card-title"><span>🔗 مشاركة واستيراد وزنية الفلاتر</span><button class="btn" id="closeShareBtn" style="padding:3px 9px;">✖</button></div>
-    <p style="font-size:12px;color:var(--muted);">انسخ الكود الحالي لإرساله لأصدقائك، أو الصق كوداً هنا لتطبيقه فوراً:</p>
-    <textarea id="shareCodeInput" rows="3" placeholder="VIBE:..."></textarea>
-    <div style="display:flex;gap:8px;margin-top:12px;">
-      <button class="btn btn-primary" id="copyCodeBtn" style="flex:1;">📋 نسخ الكود</button>
-      <button class="btn btn-cyan" id="importCodeBtn" style="flex:1;">✅ تطبيق الكود</button>
-    </div>
-  </div>
-</div>
+            // Playlist Elements
+            const togglePlaylistBtn = document.getElementById('togglePlaylistBtn');
+            const playlistChevron = document.getElementById('playlistChevron');
+            const playlistBody = document.getElementById('playlistBody');
+            const playlistCount = document.getElementById('playlistCount');
+            const savePresetToTrackBtn = document.getElementById('savePresetToTrackBtn');
+            const applyPresetAllBtn = document.getElementById('applyPresetAllBtn');
+            const clearPlaylistBtn = document.getElementById('clearPlaylistBtn');
 
-<div class="toast" id="toast"></div>
+            // Pro Audio Sliders & Toggles
+            const speedSlider = document.getElementById('speedSlider');
+            const speedValue = document.getElementById('speedValue');
+            const pitchShiftToggle = document.getElementById('pitchShiftToggle');
 
-<script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const DEFAULT_FX = { preset:'normal', speed:1, reverb:0, decay:2.5, lowpass:20000, bass:0, treble:0, echo:0, rain:0, vinyl:0, fire:0, mode8D:false, wobble:false, karaoke:false };
-  let state = { playlists:[{id:'default',name:'🌙 ساد وترويق'}], activePlaylistId:'default', tracks:[], currentIndex:-1, shuffle:false, repeat:'all', vizMode:0, pointA:null, pointB:null, loopAB:false, fx:{...DEFAULT_FX} };
+            const reverbSlider = document.getElementById('reverbSlider');
+            const reverbValue = document.getElementById('reverbValue');
+            const reverbDecaySlider = document.getElementById('reverbDecaySlider');
+            const reverbDecayValue = document.getElementById('reverbDecayValue');
 
-  // IndexedDB
-  let db;
-  const initDB = () => new Promise(res => {
-    const req = indexedDB.open('VibeStudioUltraDB', 1);
-    req.onupgradeneeded = e => {
-      const d = e.target.result;
-      if (!d.objectStoreNames.contains('playlists')) d.createObjectStore('playlists', {keyPath:'id'});
-      if (!d.objectStoreNames.contains('tracks')) d.createObjectStore('tracks', {keyPath:'id'});
-    };
-    req.onsuccess = e => { db = e.target.result; res(); };
-  });
-  const dbAll = s => new Promise(r => { const q = db.transaction(s,'readonly').objectStore(s).getAll(); q.onsuccess = () => r(q.result||[]); });
-  const dbPut = (s, v) => new Promise(r => { const t = db.transaction(s,'readwrite'); t.objectStore(s).put(v); t.oncomplete = r; });
-  const dbDel = (s, k) => new Promise(r => { const t = db.transaction(s,'readwrite'); t.objectStore(s).delete(k); t.oncomplete = r; });
+            const rainSlider = document.getElementById('rainSlider');
+            const rainValue = document.getElementById('rainValue');
 
-  const mediaEl = $('videoPlayer'), canvas = $('visualizer'), ctx = canvas.getContext('2d');
-  let audioCtx, srcNode, bassF, trebleF, lpF, dryG, wetG, convNode, delayN, delayFb, delayW, pannerN, masterG, analyserN, destStream, kInvG, rainG, vinylG, fireG;
-  let ambReady = false, ang8D = 0, wobPh = 0, curURL = null, toastTimer;
+            const lowpassSlider = document.getElementById('lowpassSlider');
+            const lowpassValue = document.getElementById('lowpassValue');
 
-  function showToast(msg) {
-    const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
-  }
-  const fmt = s => !isFinite(s) ? '00:00' : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+            const bassSlider = document.getElementById('bassSlider');
+            const bassValue = document.getElementById('bassValue');
+            const midSlider = document.getElementById('midSlider');
+            const midValue = document.getElementById('midValue');
+            const trebleSlider = document.getElementById('trebleSlider');
+            const trebleValue = document.getElementById('trebleValue');
 
-  function makeImpulse(c, dur, dec) {
-    const len = Math.max(1, Math.floor(c.sampleRate * dur)), imp = c.createBuffer(2, len, c.sampleRate);
-    for (let ch=0; ch<2; ch++) {
-      const d = imp.getChannelData(ch);
-      for (let i=0; i<len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, dec);
-    }
-    return imp;
-  }
+            const delayMixSlider = document.getElementById('delayMixSlider');
+            const delayMixValue = document.getElementById('delayMixValue');
+            const delayTimeSlider = document.getElementById('delayTimeSlider');
+            const delayTimeValue = document.getElementById('delayTimeValue');
 
-  function setupAmbience(c) {
-    if (ambReady) return; ambReady = true;
-    const sz = c.sampleRate * 4;
-    // Rain
-    const rB = c.createBuffer(1, sz, c.sampleRate), rD = rB.getChannelData(0);
-    let b0=0,b1=0,b2=0;
-    for (let i=0;i<sz;i++){ const w=Math.random()*2-1; b0=.99765*b0+w*.099; b1=.963*b1+w*.296; b2=.57*b2+w*1.05; rD[i]=(b0+b1+b2+w*.18)*.15; }
-    const rS = c.createBufferSource(); rS.buffer=rB; rS.loop=true;
-    const rF = c.createBiquadFilter(); rF.type='bandpass'; rF.frequency.value=1100; rF.Q.value=.6;
-    rainG = c.createGain(); rainG.gain.value = state.fx.rain;
-    rS.connect(rF).connect(rainG).connect(masterG); rS.start();
+            const pan8dToggle = document.getElementById('pan8dToggle');
+            const panSpeedSlider = document.getElementById('panSpeedSlider');
+            const panSpeedValue = document.getElementById('panSpeedValue');
 
-    // Vinyl
-    const vB = c.createBuffer(1, sz, c.sampleRate), vD = vB.getChannelData(0);
-    for (let i=0;i<sz;i++) vD[i] = Math.random()>.9985 ? (Math.random()*2-1)*.85 : (Math.random()*2-1)*.015;
-    const vS = c.createBufferSource(); vS.buffer=vB; vS.loop=true;
-    const vF = c.createBiquadFilter(); vF.type='highpass'; vF.frequency.value=1800;
-    vinylG = c.createGain(); vinylG.gain.value = state.fx.vinyl;
-    vS.connect(vF).connect(vinylG).connect(masterG); vS.start();
+            const resetAllBtn = document.getElementById('resetAllBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const exportModal = document.getElementById('exportModal');
+            const exportProgressBar = document.getElementById('exportProgressBar');
+            const exportStatusText = document.getElementById('exportStatusText');
 
-    // Fire
-    const fB = c.createBuffer(1, sz, c.sampleRate), fD = fB.getChannelData(0); let last=0;
-    for (let i=0;i<sz;i++){ const w=Math.random()*2-1; last=(last+.04*w)/1.04; fD[i]=last*1.8+(Math.random()>.9992?(Math.random()*2-1)*.9:0); }
-    const fS = c.createBufferSource(); fS.buffer=fB; fS.loop=true;
-    fireG = c.createGain(); fireG.gain.value = state.fx.fire;
-    fS.connect(fireG).connect(masterG); fS.start();
-  }
+            // ==========================================
+            // 2. INDEXED-DB PERSISTENT STORAGE ENGINE
+            // ==========================================
+            const DB_NAME = 'VibeStudioProDB';
+            const DB_VERSION = 1;
+            const STORE_NAME = 'tracks';
+            let db = null;
 
-  function initAudio() {
-    if (audioCtx) return;
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    srcNode = audioCtx.createMediaElementSource(mediaEl);
-    const split = audioCtx.createChannelSplitter(2), merge = audioCtx.createChannelMerger(2);
-    kInvG = audioCtx.createGain(); const rNorm = audioCtx.createGain();
-    srcNode.connect(split);
-    split.connect(merge, 0, 0); split.connect(rNorm, 1); rNorm.connect(merge, 0, 1);
-    split.connect(kInvG, 1); kInvG.connect(merge, 0, 0); kInvG.connect(merge, 0, 1);
+            function openDatabase() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onupgradeneeded = (e) => {
+                        const database = e.target.result;
+                        if (!database.objectStoreNames.contains(STORE_NAME)) {
+                            database.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                        }
+                    };
+                    request.onsuccess = (e) => {
+                        db = e.target.result;
+                        resolve(db);
+                    };
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
 
-    bassF = audioCtx.createBiquadFilter(); bassF.type='lowshelf'; bassF.frequency.value=140;
-    trebleF = audioCtx.createBiquadFilter(); trebleF.type='highshelf'; trebleF.frequency.value=4500;
-    lpF = audioCtx.createBiquadFilter(); lpF.type='lowpass'; lpF.frequency.value=20000;
+            function dbGetAllTracks() {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+            }
 
-    convNode = audioCtx.createConvolver(); convNode.buffer = makeImpulse(audioCtx, state.fx.decay, 2.5);
-    dryG = audioCtx.createGain(); wetG = audioCtx.createGain();
+            function dbAddTrack(trackObj) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.add(trackObj);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
 
-    delayN = audioCtx.createDelay(2); delayN.delayTime.value = .36;
-    delayFb = audioCtx.createGain(); delayFb.gain.value = .35;
-    delayW = audioCtx.createGain();
-    delayN.connect(delayFb); delayFb.connect(delayN);
+            function dbUpdateTrack(trackObj) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.put(trackObj);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            }
 
-    pannerN = audioCtx.createStereoPanner();
-    masterG = audioCtx.createGain();
-    analyserN = audioCtx.createAnalyser(); analyserN.fftSize = 256;
-    destStream = audioCtx.createMediaStreamDestination();
+            function dbDeleteTrack(id) {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            }
 
-    merge.connect(bassF).connect(trebleF).connect(lpF);
-    lpF.connect(dryG).connect(pannerN);
-    lpF.connect(convNode).connect(wetG).connect(pannerN);
-    lpF.connect(delayN).connect(delayW).connect(pannerN);
-    pannerN.connect(masterG);
-    masterG.connect(analyserN).connect(audioCtx.destination);
-    masterG.connect(destStream);
-    setupAmbience(audioCtx);
-    applyFx();
-  }
+            function dbClearAllTracks() {
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.clear();
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            }
 
-  function applyFx() {
-    const fx = state.fx;
-    mediaEl.preservesPitch = mediaEl.mozPreservesPitch = mediaEl.webkitPreservesPitch = false;
-    mediaEl.playbackRate = fx.speed;
-    if (!audioCtx) return;
-    bassF.gain.value = fx.bass; trebleF.gain.value = fx.treble; lpF.frequency.value = fx.lowpass;
-    dryG.gain.value = 1 - fx.reverb * .35; wetG.gain.value = fx.reverb * 1.25; delayW.gain.value = fx.echo;
-    if (rainG) rainG.gain.value = fx.rain;
-    if (vinylG) vinylG.gain.value = fx.vinyl;
-    if (fireG) fireG.gain.value = fx.fire;
-    kInvG.gain.value = fx.karaoke ? -0.95 : 0;
-    if (!fx.mode8D && pannerN) pannerN.pan.value = 0;
-  }
+            // ==========================================
+            // 3. STATE & PRESETS DEFINITIONS
+            // ==========================================
+            let playlist = [];
+            let currentIndex = -1;
+            let currentObjectURL = null;
+            let isVideoFile = false;
+            let isShuffle = false;
+            let loopMode = 'all'; // 'all' | 'one' | 'none'
+            let currentPresetKey = 'normal';
 
-  function syncUI() {
-    const fx = state.fx;
-    $('ctrlSpeed').value = fx.speed; $('valSpeed').textContent = fx.speed.toFixed(2)+'x';
-    $('ctrlReverb').value = fx.reverb; $('valReverb').textContent = Math.round(fx.reverb*100)+'%';
-    $('ctrlDecay').value = fx.decay; $('valDecay').textContent = fx.decay.toFixed(1)+'s';
-    $('ctrlLowpass').value = fx.lowpass; $('valLowpass').textContent = fx.lowpass+' Hz';
-    $('ctrlBass').value = fx.bass; $('valBass').textContent = fx.bass+' dB';
-    $('ctrlTreble').value = fx.treble; $('valTreble').textContent = fx.treble+' dB';
-    $('ctrlEcho').value = fx.echo; $('valEcho').textContent = Math.round(fx.echo*100)+'%';
-    $('ctrlRain').value = fx.rain; $('valRain').textContent = Math.round((fx.rain/.6)*100)+'%';
-    $('ctrlVinyl').value = fx.vinyl; $('valVinyl').textContent = Math.round((fx.vinyl/.5)*100)+'%';
-    $('ctrlFire').value = fx.fire; $('valFire').textContent = Math.round((fx.fire/.6)*100)+'%';
-    $('toggle8D').classList.toggle('active', fx.mode8D);
-    $('toggleWobble').classList.toggle('active', fx.wobble);
-    $('toggleKaraoke').classList.toggle('active', fx.karaoke);
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === fx.preset));
-    applyFx();
-  }
+            const PRESETS = {
+                normal: {
+                    badge: 'NORMAL',
+                    label: 'طبيعي (الأصلي)',
+                    speed: 1.0, pitchShift: true,
+                    reverb: 0, reverbDecay: 2.8,
+                    rain: 0, lowpass: 20000,
+                    bass: 0, mid: 0, treble: 0,
+                    delayMix: 0, delayTime: 0.32,
+                    pan8d: false, panSpeed: 0.18
+                },
+                slowed: {
+                    badge: 'SLOWED + REVERB',
+                    label: 'Slowed + Reverb',
+                    speed: 0.82, pitchShift: true,
+                    reverb: 0.62, reverbDecay: 3.4,
+                    rain: 0, lowpass: 14500,
+                    bass: 3.5, mid: -1.0, treble: -1.5,
+                    delayMix: 0, delayTime: 0.35,
+                    pan8d: false, panSpeed: 0.18
+                },
+                nightdrive: {
+                    badge: 'NIGHT DRIVE',
+                    label: 'فايب ليلي (Night Drive)',
+                    speed: 0.86, pitchShift: true,
+                    reverb: 0.65, reverbDecay: 3.2,
+                    rain: 0, lowpass: 2400,
+                    bass: 6.5, mid: -1.5, treble: -3.0,
+                    delayMix: 0.12, delayTime: 0.38,
+                    pan8d: false, panSpeed: 0.15
+                },
+                muffled: {
+                    badge: 'NEXT ROOM',
+                    label: 'غرفة مجاورة (وراء الجدار)',
+                    speed: 0.94, pitchShift: true,
+                    reverb: 0.38, reverbDecay: 2.2,
+                    rain: 0, lowpass: 850,
+                    bass: 5.5, mid: -3.0, treble: -8.0,
+                    delayMix: 0, delayTime: 0.25,
+                    pan8d: false, panSpeed: 0.15
+                },
+                rainy: {
+                    badge: 'RAINY SADNESS',
+                    label: 'مطر وليل (Rainy Sadness)',
+                    speed: 0.84, pitchShift: true,
+                    reverb: 0.55, reverbDecay: 3.1,
+                    rain: 0.28, lowpass: 3800,
+                    bass: 4.0, mid: -1.0, treble: -2.0,
+                    delayMix: 0, delayTime: 0.35,
+                    pan8d: false, panSpeed: 0.16
+                },
+                nightcore: {
+                    badge: 'SPED UP / NIGHTCORE',
+                    label: 'Nightcore / Sped Up',
+                    speed: 1.22, pitchShift: true,
+                    reverb: 0.16, reverbDecay: 2.0,
+                    rain: 0, lowpass: 20000,
+                    bass: 2.5, mid: 1.0, treble: 3.0,
+                    delayMix: 0, delayTime: 0.25,
+                    pan8d: false, panSpeed: 0.2
+                },
+                '8d': {
+                    badge: '8D SPATIAL',
+                    label: 'صوت محيطي 8D',
+                    speed: 0.96, pitchShift: true,
+                    reverb: 0.48, reverbDecay: 3.0,
+                    rain: 0, lowpass: 18500,
+                    bass: 3.0, mid: 0, treble: 1.0,
+                    delayMix: 0, delayTime: 0.3,
+                    pan8d: true, panSpeed: 0.22
+                },
+                stadium: {
+                    badge: 'CONCERT HALL',
+                    label: 'حفلة / ستاديوم',
+                    speed: 0.98, pitchShift: true,
+                    reverb: 0.82, reverbDecay: 4.8,
+                    rain: 0, lowpass: 16000,
+                    bass: 5.0, mid: 1.5, treble: 2.0,
+                    delayMix: 0.24, delayTime: 0.44,
+                    pan8d: false, panSpeed: 0.18
+                },
+                vintage: {
+                    badge: 'VINTAGE CASSETTE',
+                    label: 'راديو قديم / كاسيت',
+                    speed: 0.97, pitchShift: true,
+                    reverb: 0.22, reverbDecay: 1.6,
+                    rain: 0.08, lowpass: 3400,
+                    bass: -4.0, mid: 5.5, treble: -5.0,
+                    delayMix: 0, delayTime: 0.22,
+                    pan8d: false, panSpeed: 0.15
+                }
+            };
 
-  const PRESETS = {
-    normal: {...DEFAULT_FX, preset:'normal'},
-    slowed: {...DEFAULT_FX, preset:'slowed', speed:.85, reverb:.55, decay:3.4, bass:3},
-    nightdrive: {...DEFAULT_FX, preset:'nightdrive', speed:.82, reverb:.65, decay:4.2, lowpass:2400, bass:7, echo:.18},
-    rainysad: {...DEFAULT_FX, preset:'rainysad', speed:.84, reverb:.52, decay:3.2, lowpass:4200, bass:4, rain:.28},
-    lofi: {...DEFAULT_FX, preset:'lofi', speed:.92, reverb:.25, lowpass:1900, bass:5, treble:-4, vinyl:.22, wobble:true},
-    behindwall: {...DEFAULT_FX, preset:'behindwall', speed:.95, reverb:.45, lowpass:650, bass:8, treble:-8},
-    cassette: {...DEFAULT_FX, preset:'cassette', speed:.96, reverb:.20, lowpass:3400, vinyl:.25, wobble:true},
-    nightcore: {...DEFAULT_FX, preset:'nightcore', speed:1.24, reverb:.18, bass:4, treble:4},
-    stadium: {...DEFAULT_FX, preset:'stadium', speed:1.0, reverb:.78, decay:5.0, echo:.28, bass:6}
-  };
+            function getCurrentSettingsSnapshot() {
+                return {
+                    presetKey: currentPresetKey,
+                    badge: activePresetBadge.textContent,
+                    speed: parseFloat(speedSlider.value),
+                    pitchShift: pitchShiftToggle.checked,
+                    reverb: parseFloat(reverbSlider.value),
+                    reverbDecay: parseFloat(reverbDecaySlider.value),
+                    rain: parseFloat(rainSlider.value),
+                    lowpass: parseFloat(lowpassSlider.value),
+                    bass: parseFloat(bassSlider.value),
+                    mid: parseFloat(midSlider.value),
+                    treble: parseFloat(trebleSlider.value),
+                    delayMix: parseFloat(delayMixSlider.value),
+                    delayTime: parseFloat(delayTimeSlider.value),
+                    pan8d: pan8dToggle.checked,
+                    panSpeed: parseFloat(panSpeedSlider.value)
+                };
+            }
 
-  $('presetsGrid').onclick = e => {
-    const b = e.target.closest('.preset-btn'); if (!b) return;
-    state.fx = {...PRESETS[b.dataset.preset]};
-    if (audioCtx && convNode) convNode.buffer = makeImpulse(audioCtx, state.fx.decay, 2.5);
-    syncUI(); showToast('تم تفعيل: ' + b.textContent.trim());
-  };
-  $('resetFxBtn').onclick = () => { state.fx = {...DEFAULT_FX}; syncUI(); showToast('تمت إعادة الضبط'); };
+            // ==========================================
+            // 4. WEB AUDIO ENGINE & RAIN SYNTHESIZER
+            // ==========================================
+            let audioCtx = null;
+            let sourceNode = null;
+            let bassFilter = null;
+            let midFilter = null;
+            let trebleFilter = null;
+            let lowpassFilter = null;
 
-  [['ctrlSpeed','speed'],['ctrlReverb','reverb'],['ctrlDecay','decay',v=>{if(audioCtx&&convNode)convNode.buffer=makeImpulse(audioCtx,v,2.5);}],
-   ['ctrlLowpass','lowpass'],['ctrlBass','bass'],['ctrlTreble','treble'],['ctrlEcho','echo'],['ctrlRain','rain'],['ctrlVinyl','vinyl'],['ctrlFire','fire']
-  ].forEach(([id,k,fn]) => $(id).oninput = e => { state.fx[k]=parseFloat(e.target.value); state.fx.preset='custom'; if(fn)fn(state.fx[k]); syncUI(); });
+            // Reverb Nodes
+            let dryGain = null;
+            let wetGain = null;
+            let convolverNode = null;
+            let currentDecayCached = 2.8;
 
-  $('toggle8D').onclick = () => { state.fx.mode8D = !state.fx.mode8D; syncUI(); };
-  $('toggleWobble').onclick = () => { state.fx.wobble = !state.fx.wobble; syncUI(); };
-  $('toggleKaraoke').onclick = () => { state.fx.karaoke = !state.fx.karaoke; syncUI(); };
+            // Delay / Echo Nodes
+            let delayNode = null;
+            let delayFeedbackGain = null;
+            let delayWetGain = null;
 
-  // Playlists
-  const getList = () => state.tracks.filter(t => t.playlistId === state.activePlaylistId);
-  function renderFolders() {
-    const bar = $('foldersBar'); bar.innerHTML = '';
-    state.playlists.forEach(p => {
-      const b = document.createElement('button');
-      b.className = 'folder-tab' + (p.id === state.activePlaylistId ? ' active' : '');
-      b.textContent = p.name;
-      b.onclick = () => { state.activePlaylistId = p.id; state.currentIndex = -1; renderFolders(); renderTracks(); };
-      bar.appendChild(b);
-    });
-  }
-  function renderTracks() {
-    const el = $('trackList'), list = getList();
-    if (!list.length) { el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px 10px;font-size:13px;">القائمة فارغة.<br>اضغط <b>"إضافة صوت / فيديو"</b> بالأعلى وسيتم الحفظ تلقائياً.</div>'; return; }
-    el.innerHTML = '';
-    list.forEach((tr, i) => {
-      const d = document.createElement('div');
-      d.className = 'track-item' + (i === state.currentIndex ? ' active' : '');
-      d.innerHTML = `<div class="track-meta"><div class="track-name">${tr.type.startsWith('video')?'🎬':'🎵'} ${tr.name}</div><div class="track-sub">${tr.fx?'✨ فلتر محفوظ: '+tr.fx.preset:'بدون فلتر مخصص'}</div></div><button class="btn btn-danger" style="padding:4px 8px;font-size:11px;">🗑️</button>`;
-      d.querySelector('.track-meta').onclick = () => playAt(i);
-      d.querySelector('button').onclick = async e => {
-        e.stopPropagation(); await dbDel('tracks', tr.id);
-        state.tracks = state.tracks.filter(x => x.id !== tr.id);
-        if (state.currentIndex === i) state.currentIndex = -1; else if (state.currentIndex > i) state.currentIndex--;
-        renderTracks(); showToast('تم الحذف');
-      };
-      el.appendChild(d);
-    });
-  }
+            // Rain Generator Nodes
+            let rainSourceNode = null;
+            let rainFilterNode = null;
+            let rainGainNode = null;
 
-  $('newFolderBtn').onclick = async () => {
-    const name = prompt('اسم قائمة التشغيل الجديدة:'); if (!name || !name.trim()) return;
-    const pl = { id:'pl_'+Date.now(), name:name.trim() };
-    state.playlists.push(pl); state.activePlaylistId = pl.id; state.currentIndex = -1;
-    await dbPut('playlists', pl); renderFolders(); renderTracks();
-  };
-  $('delFolderBtn').onclick = async () => {
-    if (state.playlists.length <= 1) return showToast('لا يمكن حذف القائمة الوحيدة');
-    if (!confirm('حذف القائمة بكل ما فيها؟')) return;
-    const id = state.activePlaylistId;
-    for (const t of state.tracks.filter(x=>x.playlistId===id)) await dbDel('tracks', t.id);
-    await dbDel('playlists', id);
-    state.tracks = state.tracks.filter(x=>x.playlistId!==id);
-    state.playlists = state.playlists.filter(x=>x.id!==id);
-    state.activePlaylistId = state.playlists[0].id; state.currentIndex = -1;
-    renderFolders(); renderTracks();
-  };
-  $('fileInput').onchange = async e => {
-    const files = Array.from(e.target.files); if (!files.length) return;
-    const empty = getList().length === 0;
-    for (const f of files) {
-      const tr = { id:'tr_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), playlistId:state.activePlaylistId, name:f.name.replace(/\.[^/.]+$/,''), type:f.type||'audio/mp3', blob:f, fx:null };
-      state.tracks.push(tr); await dbPut('tracks', tr);
-    }
-    renderTracks(); showToast(`تم حفظ ${files.length} ملف في المتصفح`);
-    if (empty) playAt(0); e.target.value = '';
-  };
-  $('saveTrackFxBtn').onclick = async () => {
-    const tr = getList()[state.currentIndex]; if (!tr) return showToast('شغّل تراك أولاً');
-    tr.fx = {...state.fx}; await dbPut('tracks', tr); renderTracks(); showToast('تم حفظ الوزنية للتراك ✅');
-  };
-  $('applyAllFxBtn').onclick = async () => {
-    for (const tr of getList()) { tr.fx = {...state.fx}; await dbPut('tracks', tr); }
-    renderTracks(); showToast('تم تطبيق الوزنية على القائمة ✨');
-  };
+            // Panner & Analyser
+            let pannerNode = null;
+            let analyserNode = null;
+            let masterGain = null;
 
-  function playAt(idx) {
-    const list = getList(); if (!list[idx]) return;
-    initAudio(); if (audioCtx.state === 'suspended') audioCtx.resume();
-    state.currentIndex = idx; const tr = list[idx];
-    if (curURL) URL.revokeObjectURL(curURL);
-    curURL = URL.createObjectURL(tr.blob);
-    mediaEl.src = curURL;
-    mediaEl.style.display = tr.type.startsWith('video') ? 'block' : 'none';
-    $('currentTrackTitle').textContent = tr.name;
-    state.pointA = state.pointB = null; state.loopAB = false; updAB();
-    if (tr.fx) { state.fx = {...tr.fx}; if (convNode) convNode.buffer = makeImpulse(audioCtx, state.fx.decay, 2.5); }
-    syncUI();
-    mediaEl.play().then(() => {
-      $('playPauseBtn').textContent = '⏸️';
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: tr.name, artist: 'VIBE STUDIO ULTRA' });
-        navigator.mediaSession.setActionHandler('play', () => { mediaEl.play(); $('playPauseBtn').textContent='⏸️'; });
-        navigator.mediaSession.setActionHandler('pause', () => { mediaEl.pause(); $('playPauseBtn').textContent='▶️'; });
-        navigator.mediaSession.setActionHandler('previoustrack', playPrev);
-        navigator.mediaSession.setActionHandler('nexttrack', playNext);
-      }
-    }).catch(()=>{});
-    renderTracks();
-  }
+            let panPhase = 0;
+            let lastFrameTime = performance.now();
+            let animationFrameId = null;
 
-  function playNext() {
-    const list = getList(); if (!list.length) return;
-    if (state.shuffle) return playAt(Math.floor(Math.random()*list.length));
-    let n = state.currentIndex + 1;
-    if (n >= list.length) { if (state.repeat === 'all') n = 0; else return; }
-    playAt(n);
-  }
-  function playPrev() {
-    const list = getList(); if (!list.length) return;
-    if (mediaEl.currentTime > 4) { mediaEl.currentTime = 0; return; }
-    playAt(state.currentIndex - 1 < 0 ? list.length - 1 : state.currentIndex - 1);
-  }
+            // Toast Notification Helper
+            let toastTimeout = null;
+            function showToast(msg) {
+                const toastBox = document.getElementById('toastBox');
+                const toastMessage = document.getElementById('toastMessage');
+                toastMessage.textContent = msg;
+                toastBox.classList.remove('hidden');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toastBox.classList.add('hidden');
+                }, 2600);
+            }
 
-  $('playPauseBtn').onclick = () => {
-    if (!getList().length) return showToast('أضف ملفات أولاً');
-    if (state.currentIndex === -1) return playAt(0);
-    initAudio(); if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (mediaEl.paused) { mediaEl.play(); $('playPauseBtn').textContent = '⏸️'; }
-    else { mediaEl.pause(); $('playPauseBtn').textContent = '▶️'; }
-  };
-  $('nextBtn').onclick = playNext; $('prevBtn').onclick = playPrev;
-  $('shuffleBtn').onclick = e => { state.shuffle = !state.shuffle; e.target.style.borderColor = state.shuffle?'var(--cyan)':'var(--border)'; };
-  $('repeatBtn').onclick = e => {
-    state.repeat = state.repeat==='all'?'one':state.repeat==='one'?'off':'all';
-    e.target.textContent = state.repeat==='all'?'🔁 الكل':state.repeat==='one'?'🔂 واحدة':'➡️ إيقاف';
-  };
-  mediaEl.onended = () => state.repeat==='one' ? (mediaEl.currentTime=0, mediaEl.play()) : playNext();
-  mediaEl.ontimeupdate = () => {
-    if (!mediaEl.duration) return;
-    $('seekBar').value = (mediaEl.currentTime / mediaEl.duration) * 100;
-    $('currentTime').textContent = fmt(mediaEl.currentTime);
-    $('totalTime').textContent = fmt(mediaEl.duration);
-    if (state.loopAB && state.pointA!==null && state.pointB!==null && state.pointB>state.pointA && (mediaEl.currentTime>=state.pointB || mediaEl.currentTime<state.pointA-.5)) mediaEl.currentTime = state.pointA;
-  };
-  $('seekBar').oninput = () => { if (mediaEl.duration) mediaEl.currentTime = ($('seekBar').value/100)*mediaEl.duration; };
+            function formatTime(sec) {
+                if (!isFinite(sec) || sec < 0) return '0:00';
+                const mins = Math.floor(sec / 60);
+                const secs = Math.floor(sec % 60);
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
 
-  // A-B Loop
-  function updAB() {
-    $('abDisplay').textContent = `A: ${state.pointA!==null?fmt(state.pointA):'--:--'} | B: ${state.pointB!==null?fmt(state.pointB):'--:--'}`;
-    $('toggleABBtn').style.borderColor = state.loopAB ? 'var(--cyan)' : 'var(--border)';
-  }
-  $('setABtn').onclick = () => { state.pointA = mediaEl.currentTime; updAB(); showToast('تم تحديد A'); };
-  $('setBBtn').onclick = () => { state.pointB = mediaEl.currentTime; state.loopAB = true; updAB(); showToast('تم تحديد B وتفعيل التكرار'); };
-  $('toggleABBtn').onclick = () => { state.loopAB = !state.loopAB; updAB(); };
-  $('clearABBtn').onclick = () => { state.pointA = state.pointB = null; state.loopAB = false; updAB(); };
+            // Procedural Stereo Impulse Response
+            function createImpulseResponse(ctx, duration = 2.8, decay = 2.4) {
+                const sampleRate = ctx.sampleRate;
+                const length = Math.floor(sampleRate * duration);
+                const impulse = ctx.createBuffer(2, length, sampleRate);
+                const left = impulse.getChannelData(0);
+                const right = impulse.getChannelData(1);
 
-  // Sleep Timer
-  let sleepInt;
-  $('sleepSelect').onchange = e => {
-    clearInterval(sleepInt); const m = parseInt(e.target.value,10);
-    if (!m) { $('sleepCountdown').textContent=''; if(masterG)masterG.gain.value=1; return; }
-    let rem = m*60; showToast(`مؤقت النوم: ${m} دقيقة`);
-    sleepInt = setInterval(() => {
-      rem--; $('sleepCountdown').textContent = '💤 '+fmt(rem);
-      if (rem <= 20 && masterG) masterG.gain.value = Math.max(0, rem/20);
-      if (rem <= 0) { clearInterval(sleepInt); mediaEl.pause(); $('playPauseBtn').textContent='▶️'; $('sleepCountdown').textContent=''; if(masterG)masterG.gain.value=1; e.target.value='0'; }
-    }, 1000);
-  };
+                for (let i = 0; i < length; i++) {
+                    const n = i / length;
+                    const envelope = Math.pow(1 - n, decay) * (1 - Math.exp(-i / (sampleRate * 0.015)));
+                    left[i] = (Math.random() * 2 - 1) * envelope;
+                    right[i] = (Math.random() * 2 - 1) * envelope;
+                }
+                return impulse;
+            }
 
-  // Share Code
-  $('openShareBtn').onclick = () => { $('shareCodeInput').value = 'VIBE:'+btoa(JSON.stringify(state.fx)); $('shareModal').classList.add('open'); };
-  $('closeShareBtn').onclick = () => $('shareModal').classList.remove('open');
-  $('copyCodeBtn').onclick = () => { $('shareCodeInput').select(); navigator.clipboard?.writeText($('shareCodeInput').value); showToast('تم النسخ 📋'); };
-  $('importCodeBtn').onclick = () => {
-    try {
-      state.fx = {...DEFAULT_FX, ...JSON.parse(atob($('shareCodeInput').value.trim().replace(/^VIBE:/,'')))};
-      if (audioCtx && convNode) convNode.buffer = makeImpulse(audioCtx, state.fx.decay, 2.5);
-      syncUI(); $('shareModal').classList.remove('open'); showToast('تم تطبيق الكود ✨');
-    } catch { showToast('كود غير صالح'); }
-  };
+            // Procedural Warm Rain / Pink-Brown Noise Buffer
+            function createRainNoiseBuffer(ctx, seconds = 6) {
+                const sampleRate = ctx.sampleRate;
+                const length = sampleRate * seconds;
+                const buffer = ctx.createBuffer(2, length, sampleRate);
 
-  // Visualizer
-  const VIZ = ['أعمدة','دائرة نبضية','مطر وجزيئات'];
-  $('vizModeBtn').onclick = e => { state.vizMode = (state.vizMode+1)%3; e.target.textContent = '🎨 الشكل: '+VIZ[state.vizMode]; };
-  const parts = Array.from({length:65}, () => ({x:Math.random(), y:Math.random(), r:1.5+Math.random()*2.5, s:.002+Math.random()*.006}));
+                for (let ch = 0; ch < 2; ch++) {
+                    const data = buffer.getChannelData(ch);
+                    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                    for (let i = 0; i < length; i++) {
+                        const white = Math.random() * 2 - 1;
+                        // Paul Kellet's Pink Noise filter for natural rain texture
+                        b0 = 0.99886 * b0 + white * 0.0555179;
+                        b1 = 0.99332 * b1 + white * 0.0750759;
+                        b2 = 0.96900 * b2 + white * 0.1538520;
+                        b3 = 0.86650 * b3 + white * 0.3104856;
+                        b4 = 0.55000 * b4 + white * 0.5329522;
+                        b5 = -0.7616 * b5 - white * 0.0168980;
+                        let pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+                        b6 = white * 0.115926;
 
-  function draw() {
-    requestAnimationFrame(draw);
-    if (!mediaEl.paused && audioCtx) {
-      if (state.fx.mode8D && pannerN) { ang8D += .018; pannerN.pan.value = Math.sin(ang8D); }
-      if (state.fx.wobble) { wobPh += .07; mediaEl.playbackRate = state.fx.speed + Math.sin(wobPh)*.008; }
-    }
-    const w = canvas.width = canvas.clientWidth, h = canvas.height = canvas.clientHeight;
-    ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
-    if (!analyserN) return;
-    const len = analyserN.frequencyBinCount, data = new Uint8Array(len);
-    analyserN.getByteFrequencyData(data);
-    let bass = 0; for (let i=0;i<12;i++) bass += data[i]; bass /= 12;
+                        // Occasional subtle raindrop micro-transient
+                        if (Math.random() < 0.0008) {
+                            pink += (Math.random() * 2 - 1) * 1.4;
+                        }
+                        data[i] = pink * 0.06;
+                    }
+                }
+                return buffer;
+            }
 
-    if (state.vizMode === 0) {
-      const bw = (w/len)*2.1; let x = 0;
-      for (let i=0;i<len;i++) {
-        const bh = (data[i]/255)*(h*.8), g = ctx.createLinearGradient(0,h,0,h-bh);
-        g.addColorStop(0,'#8b5cf6'); g.addColorStop(1,'#06b6d4');
-        ctx.fillStyle = g; ctx.fillRect(x, h-bh, bw-2, bh); x += bw;
-      }
-    } else if (state.vizMode === 1) {
-      const cx = w/2, cy = h/2, r = Math.min(w,h)*.2 + (bass/255)*28;
-      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.strokeStyle='#8b5cf6'; ctx.lineWidth=3; ctx.stroke();
-      for (let i=0;i<64;i++) {
-        const a = (i/64)*Math.PI*2, l = (data[i]/255)*55;
-        ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r); ctx.lineTo(cx+Math.cos(a)*(r+l), cy+Math.sin(a)*(r+l));
-        ctx.strokeStyle = i%2===0?'#06b6d4':'#ec4899'; ctx.lineWidth=2.5; ctx.stroke();
-      }
-    } else {
-      const b = 1 + (bass/255)*3;
-      parts.forEach((p,i) => {
-        p.y += p.s*b; if (p.y>1) { p.y=0; p.x=Math.random(); }
-        ctx.beginPath(); ctx.arc(p.x*w, p.y*h, p.r*(1+bass/300), 0, Math.PI*2);
-        ctx.fillStyle = i%2===0?'rgba(139,92,246,.75)':'rgba(6,182,212,.75)'; ctx.fill();
-      });
-    }
-  }
-  draw();
+            function initAudioEngine() {
+                if (audioCtx) {
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                    return;
+                }
 
-  // Record Video
-  let rec, chunks = [];
-  $('recordVideoBtn').onclick = () => {
-    if (rec && rec.state === 'recording') return rec.stop();
-    initAudio(); if (mediaEl.paused) return showToast('شغّل الأغنية أولاً');
-    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...destStream.stream.getAudioTracks()]);
-    chunks = []; rec = new MediaRecorder(stream, {mimeType:'video/webm'});
-    rec.ondataavailable = e => { if (e.data.size>0) chunks.push(e.data); };
-    rec.onstop = () => {
-      $('recordVideoBtn').classList.remove('recording'); $('recordVideoBtn').textContent = '🎥 تسجيل فيديو';
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
-      a.download = ($('currentTrackTitle').textContent||'vibe')+'.webm'; a.click(); showToast('تم حفظ الفيديو 🎬');
-    };
-    rec.start(); $('recordVideoBtn').classList.add('recording'); $('recordVideoBtn').textContent = '⏹️ إيقاف وحفظ';
-    showToast('جاري تسجيل الفيديو بالصوت المعدل...');
-  };
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
 
-  // Export WAV (Full or Trim)
-  async function exportWav(trim) {
-    const tr = getList()[state.currentIndex]; if (!tr) return showToast('اختر تراك أولاً');
-    if (trim && (state.pointA===null || state.pointB===null || state.pointB<=state.pointA)) return showToast('حدد A و B أولاً');
-    showToast('جاري معالجة الصوت للتصدير...');
-    try {
-      const dec = await (new (window.AudioContext||window.webkitAudioContext)()).decodeAudioData(await tr.blob.arrayBuffer());
-      const st = trim ? state.pointA : 0, en = trim ? state.pointB : dec.duration, seg = en - st, fx = state.fx;
-      const dur = (seg / fx.speed) + (fx.reverb > 0 ? fx.decay * .6 : .2);
-      const off = new OfflineAudioContext(2, Math.ceil(dur * dec.sampleRate), dec.sampleRate);
-      const s = off.createBufferSource(); s.buffer = dec; s.playbackRate.value = fx.speed;
-      const b = off.createBiquadFilter(); b.type='lowshelf'; b.frequency.value=140; b.gain.value=fx.bass;
-      const t = off.createBiquadFilter(); t.type='highshelf'; t.frequency.value=4500; t.gain.value=fx.treble;
-      const lp = off.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=fx.lowpass;
-      const cv = off.createConvolver(); cv.buffer = makeImpulse(off, fx.decay, 2.5);
-      const dg = off.createGain(); dg.gain.value = 1 - fx.reverb*.35;
-      const wg = off.createGain(); wg.gain.value = fx.reverb*1.25;
-      s.connect(b).connect(t).connect(lp);
-      lp.connect(dg).connect(off.destination); lp.connect(cv).connect(wg).connect(off.destination);
-      s.start(0, st, seg);
-      const buf = await off.startRendering();
-      const len = buf.length * 4 + 44, ab = new ArrayBuffer(len), v = new DataView(ab);
-      const ws = (o,str) => { for(let i=0;i<str.length;i++) v.setUint8(o+i,str.charCodeAt(i)); };
-      ws(0,'RIFF'); v.setUint32(4,len-8,true); ws(8,'WAVE'); ws(12,'fmt '); v.setUint32(16,16,true);
-      v.setUint16(20,1,true); v.setUint16(22,2,true); v.setUint32(24,buf.sampleRate,true);
-      v.setUint32(28,buf.sampleRate*4,true); v.setUint16(32,4,true); v.setUint16(34,16,true);
-      ws(36,'data'); v.setUint32(40,len-44,true);
-      let offB = 44; const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
-      for (let i=0; i<buf.length; i++) {
-        v.setInt16(offB, Math.max(-1,Math.min(1,c0[i]))*0x7fff, true); offB+=2;
-        v.setInt16(offB, Math.max(-1,Math.min(1,c1[i]))*0x7fff, true); offB+=2;
-      }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ab],{type:'audio/wav'}));
-      a.download = `${tr.name}_${trim?'clip':fx.preset}.wav`; a.click(); showToast('تم التحميل بنجاح ✅');
-    } catch { showToast('تعذر تصدير الملف'); }
-  }
-  $('exportWavBtn').onclick = () => exportWav(false);
-  $('exportTrimBtn').onclick = () => exportWav(true);
+                sourceNode = audioCtx.createMediaElementSource(mediaPlayer);
 
-  // Boot
-  (async () => {
-    await initDB();
-    const pls = await dbAll('playlists');
-    if (pls.length) { state.playlists = pls; state.activePlaylistId = pls[0].id; }
-    else await dbPut('playlists', state.playlists[0]);
-    state.tracks = await dbAll('tracks');
-    renderFolders(); renderTracks(); syncUI();
-  })();
-})();
-</script>
+                // 3-Band Equalizer
+                bassFilter = audioCtx.createBiquadFilter();
+                bassFilter.type = 'lowshelf';
+                bassFilter.frequency.value = 120;
+                bassFilter.gain.value = parseFloat(bassSlider.value);
+
+                midFilter = audioCtx.createBiquadFilter();
+                midFilter.type = 'peaking';
+                midFilter.frequency.value = 1000;
+                midFilter.Q.value = 1.0;
+                midFilter.gain.value = parseFloat(midSlider.value);
+
+                trebleFilter = audioCtx.createBiquadFilter();
+                trebleFilter.type = 'highshelf';
+                trebleFilter.frequency.value = 3500;
+                trebleFilter.gain.value = parseFloat(trebleSlider.value);
+
+                // Low-Pass Filter
+                lowpassFilter = audioCtx.createBiquadFilter();
+                lowpassFilter.type = 'lowpass';
+                lowpassFilter.frequency.value = parseFloat(lowpassSlider.value);
+                lowpassFilter.Q.value = 0.85;
+
+                // Reverb Bus
+                dryGain = audioCtx.createGain();
+                wetGain = audioCtx.createGain();
+                convolverNode = audioCtx.createConvolver();
+                currentDecayCached = parseFloat(reverbDecaySlider.value);
+                convolverNode.buffer = createImpulseResponse(audioCtx, currentDecayCached, 2.4);
+
+                // Echo / Delay Bus
+                delayNode = audioCtx.createDelay(2.0);
+                delayNode.delayTime.value = parseFloat(delayTimeSlider.value);
+                delayFeedbackGain = audioCtx.createGain();
+                delayFeedbackGain.gain.value = 0.36;
+                delayWetGain = audioCtx.createGain();
+                delayWetGain.gain.value = parseFloat(delayMixSlider.value);
+
+                delayNode.connect(delayFeedbackGain);
+                delayFeedbackGain.connect(delayNode);
+                delayNode.connect(delayWetGain);
+
+                // Rain Synthesizer Bus
+                rainSourceNode = audioCtx.createBufferSource();
+                rainSourceNode.buffer = createRainNoiseBuffer(audioCtx, 6);
+                rainSourceNode.loop = true;
+
+                rainFilterNode = audioCtx.createBiquadFilter();
+                rainFilterNode.type = 'lowpass';
+                rainFilterNode.frequency.value = 2800;
+
+                rainGainNode = audioCtx.createGain();
+                rainGainNode.gain.value = parseFloat(rainSlider.value);
+
+                rainSourceNode.connect(rainFilterNode);
+                rainFilterNode.connect(rainGainNode);
+                rainSourceNode.start(0);
+
+                // 8D Stereo Panner
+                pannerNode = audioCtx.createStereoPanner();
+                pannerNode.pan.value = 0;
+
+                // Analyser & Master
+                analyserNode = audioCtx.createAnalyser();
+                analyserNode.fftSize = 128;
+                analyserNode.smoothingTimeConstant = 0.82;
+
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = 1.0;
+
+                // Routing Graph:
+                // source -> bass -> mid -> treble -> lowpass -> [dry, convolver->wet, delay->delayWet] -> panner -> analyser -> master
+                // rainGain -> analyser
+                sourceNode.connect(bassFilter);
+                bassFilter.connect(midFilter);
+                midFilter.connect(trebleFilter);
+                trebleFilter.connect(lowpassFilter);
+
+                lowpassFilter.connect(dryGain);
+                lowpassFilter.connect(convolverNode);
+                convolverNode.connect(wetGain);
+                lowpassFilter.connect(delayNode);
+
+                dryGain.connect(pannerNode);
+                wetGain.connect(pannerNode);
+                delayWetGain.connect(pannerNode);
+
+                pannerNode.connect(analyserNode);
+                rainGainNode.connect(analyserNode);
+
+                analyserNode.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+
+                updateAudioFilters();
+            }
+
+            function updateSpeedAndPitch() {
+                const speed = parseFloat(speedSlider.value);
+                const shiftPitch = pitchShiftToggle.checked;
+
+                speedValue.textContent = `${speed.toFixed(2)}x`;
+                mediaPlayer.playbackRate = speed;
+
+                const preserve = !shiftPitch;
+                if ('preservesPitch' in mediaPlayer) {
+                    mediaPlayer.preservesPitch = preserve;
+                } else if ('mozPreservesPitch' in mediaPlayer) {
+                    mediaPlayer.mozPreservesPitch = preserve;
+                } else if ('webkitPreservesPitch' in mediaPlayer) {
+                    mediaPlayer.webkitPreservesPitch = preserve;
+                }
+            }
+
+            function updateAudioFilters(rebuildReverb = false) {
+                const rev = parseFloat(reverbSlider.value);
+                reverbValue.textContent = `${Math.round(rev * 100)}%`;
+
+                const decay = parseFloat(reverbDecaySlider.value);
+                reverbDecayValue.textContent = `${decay.toFixed(1)}s`;
+
+                const rain = parseFloat(rainSlider.value);
+                rainValue.textContent = `${Math.round((rain / 0.6) * 100)}%`;
+
+                const lp = parseFloat(lowpassSlider.value);
+                lowpassValue.textContent = lp >= 19500 ? 'مفتوح (20kHz)' : `${lp} Hz`;
+
+                const bass = parseFloat(bassSlider.value);
+                bassValue.textContent = `${bass > 0 ? '+' : ''}${bass} dB`;
+
+                const mid = parseFloat(midSlider.value);
+                midValue.textContent = `${mid > 0 ? '+' : ''}${mid} dB`;
+
+                const treble = parseFloat(trebleSlider.value);
+                trebleValue.textContent = `${treble > 0 ? '+' : ''}${treble} dB`;
+
+                const dMix = parseFloat(delayMixSlider.value);
+                delayMixValue.textContent = `${Math.round((dMix / 0.65) * 100)}%`;
+
+                const dTime = parseFloat(delayTimeSlider.value);
+                delayTimeValue.textContent = `${dTime.toFixed(2)}s`;
+
+                const pSpeed = parseFloat(panSpeedSlider.value);
+                panSpeedValue.textContent = `${pSpeed.toFixed(2)}Hz`;
+
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                if (rebuildReverb && Math.abs(decay - currentDecayCached) > 0.05) {
+                    currentDecayCached = decay;
+                    convolverNode.buffer = createImpulseResponse(audioCtx, decay, 2.4);
+                }
+
+                dryGain.gain.setTargetAtTime(1 - (rev * 0.35), now, 0.03);
+                wetGain.gain.setTargetAtTime(rev * 0.88, now, 0.03);
+
+                bassFilter.gain.setTargetAtTime(bass, now, 0.03);
+                midFilter.gain.setTargetAtTime(mid, now, 0.03);
+                trebleFilter.gain.setTargetAtTime(treble, now, 0.03);
+                lowpassFilter.frequency.setTargetAtTime(lp, now, 0.03);
+
+                delayNode.delayTime.setTargetAtTime(dTime, now, 0.03);
+                delayWetGain.gain.setTargetAtTime(dMix, now, 0.03);
+
+                // Only play rain sound when media is playing or user is actively adjusting rain slider
+                const targetRain = mediaPlayer.paused ? 0 : rain;
+                rainGainNode.gain.setTargetAtTime(targetRain, now, 0.08);
+
+                if (!pan8dToggle.checked && pannerNode) {
+                    pannerNode.pan.setTargetAtTime(0, now, 0.08);
+                }
+            }
+
+            // ==========================================
+            // 5. PLAYLIST MANAGEMENT & TRACK LOADING
+            // ==========================================
+            function getAudioDurationFromBlob(blob) {
+                return new Promise((resolve) => {
+                    const tempUrl = URL.createObjectURL(blob);
+                    const tempMedia = document.createElement('video');
+                    tempMedia.preload = 'metadata';
+                    tempMedia.onloadedmetadata = () => {
+                        const dur = isFinite(tempMedia.duration) ? tempMedia.duration : 0;
+                        URL.revokeObjectURL(tempUrl);
+                        resolve(dur);
+                    };
+                    tempMedia.onerror = () => {
+                        URL.revokeObjectURL(tempUrl);
+                        resolve(0);
+                    };
+                    tempMedia.src = tempUrl;
+                });
+            }
+
+            async function handleFilesUpload(fileList) {
+                const files = Array.from(fileList).filter(f => f.type.startsWith('audio/') || f.type.startsWith('video/'));
+                if (files.length === 0) {
+                    showToast('يرجى اختيار ملفات صوت أو فيديو صالحة');
+                    return;
+                }
+
+                showToast(`جاري حفظ ${files.length} ملف في المتصفح...`);
+                const wasEmpty = playlist.length === 0;
+
+                for (const file of files) {
+                    const duration = await getAudioDurationFromBlob(file);
+                    const trackRecord = {
+                        name: file.name.replace(/\.[^/.]+$/, ""),
+                        type: file.type,
+                        duration: duration,
+                        blob: file,
+                        settings: null // Uses default or user-saved settings
+                    };
+                    const insertedId = await dbAddTrack(trackRecord);
+                    trackRecord.id = insertedId;
+                    playlist.push(trackRecord);
+                }
+
+                renderPlaylistUI();
+                updateWorkspaceVisibility();
+
+                if (wasEmpty && playlist.length > 0) {
+                    loadTrackByIndex(0, false);
+                }
+                showToast(`تمت إضافة ${files.length} ملف بنجاح وحفظها في المتصفح!`);
+            }
+
+            function updateWorkspaceVisibility() {
+                if (playlist.length === 0) {
+                    uploadSection.classList.remove('hidden');
+                    studioWorkspace.classList.add('hidden');
+                    studioWorkspace.classList.remove('flex');
+                } else {
+                    uploadSection.classList.add('hidden');
+                    studioWorkspace.classList.remove('hidden');
+                    studioWorkspace.classList.add('flex');
+                }
+            }
+
+            function renderPlaylistUI() {
+                playlistCount.textContent = playlist.length;
+                playlistBody.innerHTML = '';
+
+                playlist.forEach((track, idx) => {
+                    const isActive = idx === currentIndex;
+                    const isVid = track.type && track.type.startsWith('video/');
+                    const hasCustomSettings = !!track.settings;
+
+                    const item = document.createElement('div');
+                    item.className = `flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-2xl border transition cursor-pointer ${
+                        isActive ? 'track-active border-purple-500/60' : 'bg-card border-border hover:border-zinc-700'
+                    }`;
+
+                    item.innerHTML = `
+                        <div class="flex items-center gap-3 overflow-hidden flex-1" data-action="play">
+                            <div class="w-8 h-8 rounded-xl ${isActive ? 'bg-purple-600 text-white' : 'bg-surface text-gray-400'} flex items-center justify-center text-xs font-mono shrink-0">
+                                ${isActive ? '▶' : idx + 1}
+                            </div>
+                            <div class="overflow-hidden flex-1">
+                                <p class="text-xs sm:text-sm font-bold ${isActive ? 'text-white' : 'text-gray-200'} truncate">${track.name}</p>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <span class="text-[10px] font-mono text-gray-500">${formatTime(track.duration)}</span>
+                                    <span class="text-[10px] font-mono px-1.5 rounded bg-surface text-gray-400 border border-border">${isVid ? 'VIDEO' : 'AUDIO'}</span>
+                                    ${hasCustomSettings ? `<span class="text-[10px] font-mono px-1.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">${track.settings.badge || 'SAVED'}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <button data-action="delete" title="حذف من القائمة" class="p-2 rounded-xl text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    `;
+
+                    item.querySelector('[data-action="play"]').addEventListener('click', () => {
+                        loadTrackByIndex(idx, true);
+                    });
+
+                    item.querySelector('[data-action="delete"]').addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        await removeTrackAtIndex(idx);
+                    });
+
+                    playlistBody.appendChild(item);
+                });
+            }
+
+            async function removeTrackAtIndex(idx) {
+                const track = playlist[idx];
+                if (!track) return;
+
+                await dbDeleteTrack(track.id);
+                playlist.splice(idx, 1);
+
+                if (playlist.length === 0) {
+                    mediaPlayer.pause();
+                    mediaPlayer.src = '';
+                    currentIndex = -1;
+                    if (rainGainNode && audioCtx) {
+                        rainGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+                    }
+                    updateWorkspaceVisibility();
+                    showToast('تم مسح القائمة');
+                    return;
+                }
+
+                if (idx === currentIndex) {
+                    const nextIdx = Math.min(idx, playlist.length - 1);
+                    loadTrackByIndex(nextIdx, !mediaPlayer.paused);
+                } else if (idx < currentIndex) {
+                    currentIndex--;
+                }
+
+                renderPlaylistUI();
+                trackIndexBadge.textContent = `${currentIndex + 1} / ${playlist.length}`;
+                showToast('تم حذف التراك من القائمة');
+            }
+
+            function applySettingsObject(s) {
+                if (!s) return;
+                speedSlider.value = s.speed ?? 1.0;
+                pitchShiftToggle.checked = s.pitchShift ?? true;
+                reverbSlider.value = s.reverb ?? 0;
+                reverbDecaySlider.value = s.reverbDecay ?? 2.8;
+                rainSlider.value = s.rain ?? 0;
+                lowpassSlider.value = s.lowpass ?? 20000;
+                bassSlider.value = s.bass ?? 0;
+                midSlider.value = s.mid ?? 0;
+                trebleSlider.value = s.treble ?? 0;
+                delayMixSlider.value = s.delayMix ?? 0;
+                delayTimeSlider.value = s.delayTime ?? 0.32;
+                pan8dToggle.checked = s.pan8d ?? false;
+                panSpeedSlider.value = s.panSpeed ?? 0.18;
+
+                currentPresetKey = s.presetKey || 'custom';
+                activePresetBadge.textContent = s.badge || 'CUSTOM MIX';
+
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.classList.toggle('preset-active', btn.dataset.preset === currentPresetKey);
+                });
+
+                updateSpeedAndPitch();
+                updateAudioFilters(true);
+            }
+
+            function loadTrackByIndex(idx, autoPlay = true) {
+                if (idx < 0 || idx >= playlist.length) return;
+                currentIndex = idx;
+                const track = playlist[idx];
+
+                if (currentObjectURL) {
+                    URL.revokeObjectURL(currentObjectURL);
+                }
+                currentObjectURL = URL.createObjectURL(track.blob);
+
+                isVideoFile = track.type && track.type.startsWith('video/');
+                trackName.textContent = track.name;
+                trackIndexBadge.textContent = `${idx + 1} / ${playlist.length}`;
+
+                mediaPlayer.src = currentObjectURL;
+                mediaPlayer.load();
+
+                if (isVideoFile) {
+                    mediaPlayer.classList.remove('hidden');
+                    visualizerCanvas.classList.add('hidden');
+                    visualizerOverlay.classList.add('hidden');
+                } else {
+                    mediaPlayer.classList.add('hidden');
+                    visualizerCanvas.classList.remove('hidden');
+                    visualizerOverlay.classList.remove('hidden');
+                    resizeCanvas();
+                }
+
+                // If this track has saved custom settings, apply them automatically
+                if (track.settings) {
+                    applySettingsObject(track.settings);
+                } else {
+                    updateSpeedAndPitch();
+                }
+
+                renderPlaylistUI();
+                startRenderLoop();
+
+                if (autoPlay) {
+                    initAudioEngine();
+                    mediaPlayer.play().catch(err => console.warn('Autoplay prevented:', err));
+                }
+            }
+
+            function playNextTrack() {
+                if (playlist.length === 0) return;
+
+                if (isShuffle && playlist.length > 1) {
+                    let randIdx;
+                    do {
+                        randIdx = Math.floor(Math.random() * playlist.length);
+                    } while (randIdx === currentIndex);
+                    loadTrackByIndex(randIdx, true);
+                    return;
+                }
+
+                if (currentIndex + 1 < playlist.length) {
+                    loadTrackByIndex(currentIndex + 1, true);
+                } else if (loopMode === 'all') {
+                    loadTrackByIndex(0, true);
+                } else {
+                    mediaPlayer.pause();
+                }
+            }
+
+            function playPrevTrack() {
+                if (playlist.length === 0) return;
+                if (mediaPlayer.currentTime > 3) {
+                    mediaPlayer.currentTime = 0;
+                    return;
+                }
+                const prevIdx = (currentIndex - 1 + playlist.length) % playlist.length;
+                loadTrackByIndex(prevIdx, true);
+            }
+
+            // ==========================================
+            // 6. EVENT LISTENERS (UI, TRANSPORT, PRESETS)
+            // ==========================================
+            addFilesHeaderBtn.addEventListener('click', () => mediaInput.click());
+            mediaInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    handleFilesUpload(e.target.files);
+                    mediaInput.value = '';
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-purple-500', 'bg-card');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                dropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-purple-500', 'bg-card');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    handleFilesUpload(e.dataTransfer.files);
+                }
+            });
+
+            // Playlist Buttons
+            let isPlaylistCollapsed = false;
+            togglePlaylistBtn.addEventListener('click', () => {
+                isPlaylistCollapsed = !isPlaylistCollapsed;
+                playlistBody.classList.toggle('hidden', isPlaylistCollapsed);
+                playlistChevron.style.transform = isPlaylistCollapsed ? 'rotate(90deg)' : 'rotate(0deg)';
+            });
+
+            savePresetToTrackBtn.addEventListener('click', async () => {
+                if (currentIndex < 0 || !playlist[currentIndex]) return;
+                playlist[currentIndex].settings = getCurrentSettingsSnapshot();
+                await dbUpdateTrack(playlist[currentIndex]);
+                renderPlaylistUI();
+                showToast('تم حفظ إعدادات الصوت لهذا التراك!');
+            });
+
+            applyPresetAllBtn.addEventListener('click', async () => {
+                if (playlist.length === 0) return;
+                const snapshot = getCurrentSettingsSnapshot();
+                for (const track of playlist) {
+                    track.settings = { ...snapshot };
+                    await dbUpdateTrack(track);
+                }
+                renderPlaylistUI();
+                showToast('تم تطبيق الفلتر الحالي على كل القائمة!');
+            });
+
+            clearPlaylistBtn.addEventListener('click', async () => {
+                await dbClearAllTracks();
+                playlist = [];
+                currentIndex = -1;
+                mediaPlayer.pause();
+                mediaPlayer.src = '';
+                if (rainGainNode && audioCtx) {
+                    rainGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+                }
+                updateWorkspaceVisibility();
+                showToast('تم مسح قائمة التشغيل المحفوظة');
+            });
+
+            // Play / Pause / Next / Prev / Shuffle / Loop
+            function togglePlayPause() {
+                if (playlist.length === 0) return;
+                initAudioEngine();
+                if (mediaPlayer.paused) {
+                    mediaPlayer.play().catch(err => console.error(err));
+                } else {
+                    mediaPlayer.pause();
+                }
+            }
+
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            visualizerCanvas.addEventListener('click', togglePlayPause);
+            nextTrackBtn.addEventListener('click', playNextTrack);
+            prevTrackBtn.addEventListener('click', playPrevTrack);
+
+            shuffleBtn.addEventListener('click', () => {
+                isShuffle = !isShuffle;
+                shuffleBtn.classList.toggle('text-purple-400', isShuffle);
+                shuffleBtn.classList.toggle('border-purple-500/50', isShuffle);
+                shuffleBtn.classList.toggle('bg-purple-500/10', isShuffle);
+                shuffleBtn.classList.toggle('text-gray-400', !isShuffle);
+                showToast(isShuffle ? 'تم تفعيل التشغيل العشوائي' : 'تم إيقاف التشغيل العشوائي');
+            });
+
+            loopBtn.addEventListener('click', () => {
+                if (loopMode === 'all') {
+                    loopMode = 'one';
+                    loopModeLabel.textContent = 'ONE';
+                    mediaPlayer.loop = true;
+                    showToast('تكرار التراك الحالي فقط');
+                } else if (loopMode === 'one') {
+                    loopMode = 'none';
+                    loopModeLabel.textContent = 'OFF';
+                    mediaPlayer.loop = false;
+                    loopBtn.classList.remove('text-cyan-400', 'border-cyan-500/40');
+                    loopBtn.classList.add('text-gray-400', 'border-border');
+                    showToast('إيقاف التكرار بعد انتهاء القائمة');
+                } else {
+                    loopMode = 'all';
+                    loopModeLabel.textContent = 'ALL';
+                    mediaPlayer.loop = false;
+                    loopBtn.classList.add('text-cyan-400', 'border-cyan-500/40');
+                    loopBtn.classList.remove('text-gray-400', 'border-border');
+                    showToast('تكرار قائمة التشغيل بالكامل');
+                }
+            });
+
+            mediaPlayer.addEventListener('play', () => {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                liveBadge.classList.remove('bg-zinc-700');
+                liveBadge.classList.add('bg-emerald-400', 'animate-pulse');
+                if (!isVideoFile) visualizerOverlay.classList.add('opacity-0');
+                updateAudioFilters();
+            });
+
+            mediaPlayer.addEventListener('pause', () => {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                liveBadge.classList.remove('bg-emerald-400', 'animate-pulse');
+                liveBadge.classList.add('bg-zinc-700');
+                if (!isVideoFile) visualizerOverlay.classList.remove('opacity-0');
+                if (rainGainNode && audioCtx) {
+                    rainGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+                }
+            });
+
+            mediaPlayer.addEventListener('ended', () => {
+                if (loopMode !== 'one') {
+                    playNextTrack();
+                }
+            });
+
+            mediaPlayer.addEventListener('loadedmetadata', () => {
+                seekBar.max = mediaPlayer.duration || 100;
+                totalTimeEl.textContent = formatTime(mediaPlayer.duration);
+                updateSpeedAndPitch();
+            });
+
+            mediaPlayer.addEventListener('timeupdate', () => {
+                if (!seekBar.matches(':active')) {
+                    seekBar.value = mediaPlayer.currentTime;
+                }
+                currentTimeEl.textContent = formatTime(mediaPlayer.currentTime);
+            });
+
+            seekBar.addEventListener('input', () => {
+                mediaPlayer.currentTime = parseFloat(seekBar.value);
+                currentTimeEl.textContent = formatTime(mediaPlayer.currentTime);
+            });
+
+            volumeSlider.addEventListener('input', () => {
+                mediaPlayer.volume = parseFloat(volumeSlider.value);
+            });
+
+            // Keyboard Shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (playlist.length === 0) return;
+                if (e.target.tagName === 'INPUT') return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    togglePlayPause();
+                } else if (e.code === 'ArrowRight') {
+                    mediaPlayer.currentTime = Math.min(mediaPlayer.duration || 0, mediaPlayer.currentTime + 5);
+                } else if (e.code === 'ArrowLeft') {
+                    mediaPlayer.currentTime = Math.max(0, mediaPlayer.currentTime - 5);
+                }
+            });
+
+            // Pro Sliders Listeners
+            function markCustomMix() {
+                currentPresetKey = 'custom';
+                document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('preset-active'));
+                activePresetBadge.textContent = 'CUSTOM MIX';
+            }
+
+            speedSlider.addEventListener('input', () => { markCustomMix(); updateSpeedAndPitch(); });
+            pitchShiftToggle.addEventListener('change', () => { markCustomMix(); updateSpeedAndPitch(); });
+
+            reverbDecaySlider.addEventListener('change', () => { markCustomMix(); updateAudioFilters(true); });
+            reverbDecaySlider.addEventListener('input', () => {
+                reverbDecayValue.textContent = `${parseFloat(reverbDecaySlider.value).toFixed(1)}s`;
+            });
+
+            [reverbSlider, rainSlider, lowpassSlider, bassSlider, midSlider, trebleSlider, delayMixSlider, delayTimeSlider, panSpeedSlider].forEach(el => {
+                el.addEventListener('input', () => {
+                    markCustomMix();
+                    updateAudioFilters(false);
+                });
+            });
+
+            pan8dToggle.addEventListener('change', () => {
+                markCustomMix();
+                updateAudioFilters(false);
+            });
+
+            // Preset Buttons
+            function applyPreset(key) {
+                const p = PRESETS[key];
+                if (!p) return;
+                initAudioEngine();
+                applySettingsObject({ ...p, presetKey: key });
+                showToast(`تم تفعيل مود: ${p.label}`);
+            }
+
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+            });
+
+            resetAllBtn.addEventListener('click', () => applyPreset('normal'));
+
+            // ==========================================
+            // 7. VISUALIZER & 8D ANIMATION LOOP
+            // ==========================================
+            function resizeCanvas() {
+                const rect = visualizerCanvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                visualizerCanvas.width = rect.width * dpr;
+                visualizerCanvas.height = rect.height * dpr;
+            }
+
+            window.addEventListener('resize', () => {
+                if (!isVideoFile && !studioWorkspace.classList.contains('hidden')) {
+                    resizeCanvas();
+                }
+            });
+
+            function startRenderLoop() {
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                const ctx = visualizerCanvas.getContext('2d');
+
+                function render(now) {
+                    const dt = (now - lastFrameTime) / 1000;
+                    lastFrameTime = now;
+
+                    // 8D Stereo Panning
+                    if (audioCtx && pan8dToggle.checked && !mediaPlayer.paused) {
+                        const panSpeed = parseFloat(panSpeedSlider.value);
+                        panPhase += dt * panSpeed * Math.PI * 2;
+                        const panVal = Math.sin(panPhase) * 0.92;
+                        pannerNode.pan.setValueAtTime(panVal, audioCtx.currentTime);
+                    }
+
+                    // Audio Spectrum Visualizer
+                    if (!isVideoFile && visualizerCanvas.width > 0) {
+                        const w = visualizerCanvas.width;
+                        const h = visualizerCanvas.height;
+                        ctx.clearRect(0, 0, w, h);
+
+                        const centerGrad = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.5);
+                        centerGrad.addColorStop(0, 'rgba(168, 85, 247, 0.14)');
+                        centerGrad.addColorStop(0.6, 'rgba(6, 182, 212, 0.04)');
+                        centerGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        ctx.fillStyle = centerGrad;
+                        ctx.fillRect(0, 0, w, h);
+
+                        if (analyserNode) {
+                            const bufferLength = analyserNode.frequencyBinCount;
+                            const dataArray = new Uint8Array(bufferLength);
+                            analyserNode.getByteFrequencyData(dataArray);
+
+                            const barCount = 52;
+                            const totalWidth = w * 0.84;
+                            const startX = (w - totalWidth) / 2;
+                            const step = totalWidth / barCount;
+                            const barWidth = Math.max(3, step * 0.58);
+
+                            for (let i = 0; i < barCount; i++) {
+                                const mirrorIdx = Math.abs(i - barCount / 2);
+                                const freqIdx = Math.min(bufferLength - 1, Math.floor((mirrorIdx / (barCount / 2)) * (bufferLength * 0.75)));
+                                const val = dataArray[freqIdx] / 255;
+
+                                const minBarH = h * 0.04;
+                                const barH = minBarH + val * (h * 0.64);
+                                const x = startX + i * step + (step - barWidth) / 2;
+                                const y = (h - barH) / 2;
+
+                                const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+                                grad.addColorStop(0, '#06b6d4');
+                                grad.addColorStop(0.5, '#a855f7');
+                                grad.addColorStop(1, '#06b6d4');
+
+                                ctx.fillStyle = grad;
+                                ctx.beginPath();
+                                ctx.roundRect(x, y, barWidth, barH, barWidth / 2);
+                                ctx.fill();
+                            }
+                        }
+                    }
+
+                    animationFrameId = requestAnimationFrame(render);
+                }
+
+                lastFrameTime = performance.now();
+                animationFrameId = requestAnimationFrame(render);
+            }
+
+            // ==========================================
+            // 8. OFFLINE RENDERING & WAV EXPORT ENGINE
+            // ==========================================
+            function encodeWAV(audioBuffer) {
+                const numChannels = audioBuffer.numberOfChannels;
+                const sampleRate = audioBuffer.sampleRate;
+                const format = 1; // PCM
+                const bitDepth = 16;
+
+                const length = audioBuffer.length * numChannels * 2;
+                const buffer = new ArrayBuffer(44 + length);
+                const view = new DataView(buffer);
+
+                function writeString(offset, string) {
+                    for (let i = 0; i < string.length; i++) {
+                        view.setUint8(offset + i, string.charCodeAt(i));
+                    }
+                }
+
+                writeString(0, 'RIFF');
+                view.setUint32(4, 36 + length, true);
+                writeString(8, 'WAVE');
+                writeString(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, format, true);
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * numChannels * 2, true);
+                view.setUint16(32, numChannels * 2, true);
+                view.setUint16(34, bitDepth, true);
+                writeString(36, 'data');
+                view.setUint32(40, length, true);
+
+                const channels = [];
+                for (let c = 0; c < numChannels; c++) {
+                    channels.push(audioBuffer.getChannelData(c));
+                }
+
+                let offset = 44;
+                for (let i = 0; i < audioBuffer.length; i++) {
+                    for (let c = 0; c < numChannels; c++) {
+                        let sample = Math.max(-1, Math.min(1, channels[c][i]));
+                        sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+                        view.setInt16(offset, sample, true);
+                        offset += 2;
+                    }
+                }
+
+                return new Blob([buffer], { type: 'audio/wav' });
+            }
+
+            exportBtn.addEventListener('click', async () => {
+                if (currentIndex < 0 || !playlist[currentIndex]) return;
+                const track = playlist[currentIndex];
+
+                mediaPlayer.pause();
+                exportModal.classList.remove('hidden');
+                exportProgressBar.style.width = '20%';
+                exportStatusText.textContent = 'جاري فك تشفير الصوت الأصلي...';
+
+                try {
+                    const arrayBuffer = await track.blob.arrayBuffer();
+                    const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const decodedBuffer = await tempCtx.decodeAudioData(arrayBuffer);
+                    await tempCtx.close();
+
+                    exportProgressBar.style.width = '50%';
+                    exportStatusText.textContent = 'جاري تطبيق الفلاتر والمطر والصدى والإيكو...';
+
+                    const speed = parseFloat(speedSlider.value);
+                    const rev = parseFloat(reverbSlider.value);
+                    const decay = parseFloat(reverbDecaySlider.value);
+                    const rain = parseFloat(rainSlider.value);
+                    const lp = parseFloat(lowpassSlider.value);
+                    const bass = parseFloat(bassSlider.value);
+                    const mid = parseFloat(midSlider.value);
+                    const treble = parseFloat(trebleSlider.value);
+                    const dMix = parseFloat(delayMixSlider.value);
+                    const dTime = parseFloat(delayTimeSlider.value);
+                    const is8D = pan8dToggle.checked;
+                    const panSpeed = parseFloat(panSpeedSlider.value);
+
+                    const tailSeconds = (rev > 0.05 || dMix > 0.05) ? Math.max(2.5, decay * 0.8) : 0.2;
+                    const renderedDuration = (decodedBuffer.duration / speed) + tailSeconds;
+                    const sampleRate = decodedBuffer.sampleRate;
+                    const frameCount = Math.ceil(renderedDuration * sampleRate);
+
+                    const offlineCtx = new OfflineAudioContext(
+                        decodedBuffer.numberOfChannels,
+                        frameCount,
+                        sampleRate
+                    );
+
+                    const offSource = offlineCtx.createBufferSource();
+                    offSource.buffer = decodedBuffer;
+                    offSource.playbackRate.value = speed;
+
+                    // 3-Band EQ
+                    const offBass = offlineCtx.createBiquadFilter();
+                    offBass.type = 'lowshelf';
+                    offBass.frequency.value = 120;
+                    offBass.gain.value = bass;
+
+                    const offMid = offlineCtx.createBiquadFilter();
+                    offMid.type = 'peaking';
+                    offMid.frequency.value = 1000;
+                    offMid.Q.value = 1.0;
+                    offMid.gain.value = mid;
+
+                    const offTreble = offlineCtx.createBiquadFilter();
+                    offTreble.type = 'highshelf';
+                    offTreble.frequency.value = 3500;
+                    offTreble.gain.value = treble;
+
+                    // Lowpass
+                    const offLowpass = offlineCtx.createBiquadFilter();
+                    offLowpass.type = 'lowpass';
+                    offLowpass.frequency.value = lp;
+                    offLowpass.Q.value = 0.85;
+
+                    // Reverb
+                    const offDry = offlineCtx.createGain();
+                    const offWet = offlineCtx.createGain();
+                    const offConvolver = offlineCtx.createConvolver();
+                    offConvolver.buffer = createImpulseResponse(offlineCtx, decay, 2.4);
+
+                    offDry.gain.value = 1 - (rev * 0.35);
+                    offWet.gain.value = rev * 0.88;
+
+                    // Delay / Echo
+                    const offDelay = offlineCtx.createDelay(2.0);
+                    offDelay.delayTime.value = dTime;
+                    const offDelayFeedback = offlineCtx.createGain();
+                    offDelayFeedback.gain.value = 0.36;
+                    const offDelayWet = offlineCtx.createGain();
+                    offDelayWet.gain.value = dMix;
+
+                    offDelay.connect(offDelayFeedback);
+                    offDelayFeedback.connect(offDelay);
+                    offDelay.connect(offDelayWet);
+
+                    // 8D Panner
+                    const offPanner = offlineCtx.createStereoPanner();
+                    if (is8D) {
+                        const stepSec = 0.05;
+                        for (let t = 0; t < renderedDuration; t += stepSec) {
+                            const val = Math.sin(t * panSpeed * Math.PI * 2) * 0.92;
+                            offPanner.pan.setValueAtTime(val, t);
+                        }
+                    }
+
+                    // Rain Ambience in Offline Render
+                    if (rain > 0.005) {
+                        const offRainSource = offlineCtx.createBufferSource();
+                        offRainSource.buffer = createRainNoiseBuffer(offlineCtx, 6);
+                        offRainSource.loop = true;
+
+                        const offRainFilter = offlineCtx.createBiquadFilter();
+                        offRainFilter.type = 'lowpass';
+                        offRainFilter.frequency.value = 2800;
+
+                        const offRainGain = offlineCtx.createGain();
+                        offRainGain.gain.setValueAtTime(rain, 0);
+                        // Smooth fade out of rain at the end
+                        offRainGain.gain.setValueAtTime(rain, Math.max(0, renderedDuration - 1.5));
+                        offRainGain.gain.linearRampToValueAtTime(0, renderedDuration);
+
+                        offRainSource.connect(offRainFilter);
+                        offRainFilter.connect(offRainGain);
+                        offRainGain.connect(offlineCtx.destination);
+                        offRainSource.start(0);
+                    }
+
+                    // Connect Main Graph
+                    offSource.connect(offBass);
+                    offBass.connect(offMid);
+                    offMid.connect(offTreble);
+                    offTreble.connect(offLowpass);
+
+                    offLowpass.connect(offDry);
+                    offLowpass.connect(offConvolver);
+                    offConvolver.connect(offWet);
+                    offLowpass.connect(offDelay);
+
+                    offDry.connect(offPanner);
+                    offWet.connect(offPanner);
+                    offDelayWet.connect(offPanner);
+                    offPanner.connect(offlineCtx.destination);
+
+                    offSource.start(0);
+
+                    const renderedBuffer = await offlineCtx.startRendering();
+
+                    exportProgressBar.style.width = '88%';
+                    exportStatusText.textContent = 'جاري تجهيز ملف WAV للتحميل...';
+
+                    const wavBlob = encodeWAV(renderedBuffer);
+                    const downloadUrl = URL.createObjectURL(wavBlob);
+
+                    const presetTag = activePresetBadge.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `${track.name}_${presetTag}.wav`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+
+                    exportProgressBar.style.width = '100%';
+                    setTimeout(() => {
+                        exportModal.classList.add('hidden');
+                        showToast('تم تحميل التراك المعدل بنجاح!');
+                    }, 400);
+
+                } catch (err) {
+                    console.error('Export failed:', err);
+                    exportModal.classList.add('hidden');
+                    showToast('حدث خطأ أثناء التصدير. جرب ملفاً أصغر حجماً.');
+                }
+            });
+
+            // ==========================================
+            // 9. BOOTSTRAP & RESTORE SAVED PLAYLIST
+            // ==========================================
+            try {
+                await openDatabase();
+                const savedTracks = await dbGetAllTracks();
+                if (savedTracks.length > 0) {
+                    playlist = savedTracks;
+                    renderPlaylistUI();
+                    updateWorkspaceVisibility();
+                    loadTrackByIndex(0, false);
+                    showToast(`تم استرجاع ${savedTracks.length} تراك محفوظ في متصفحك`);
+                }
+            } catch (dbErr) {
+                console.warn('IndexedDB unavailable:', dbErr);
+            }
+        });
+    </script>
 </body>
 </html>
